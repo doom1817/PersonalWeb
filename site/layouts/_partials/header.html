@@ -1,0 +1,28 @@
+<header class="site-header">
+  <div class="container site-header__inner">
+    <div class="site-brand">
+      <a class="site-brand__name" href="{{ .Site.Home.RelPermalink }}">{{ .Site.Params.brand }}</a>
+      <span class="site-brand__meta" data-coord data-default-label="{{ .Site.Params.archiveLabel }}" aria-live="polite">
+        <span class="coord__text">{{ .Site.Params.archiveLabel }}</span>
+      </span>
+    </div>
+    <nav class="site-nav" id="site-nav" aria-label="主导航">
+      {{ $current := . }}
+      {{ range .Site.Menus.main }}
+        {{ $isActive := or ($current.IsMenuCurrent "main" .) ($current.HasMenuCurrent "main" .) (eq $current.RelPermalink .URL) }}
+        <a
+          class="site-nav__link"
+          href="{{ .URL }}"
+          {{ if $isActive }}aria-current="page"{{ end }}
+        >{{ .Name }}</a>
+      {{ end }}
+      <span class="site-nav__glide" aria-hidden="true"></span>
+    </nav>
+    <div class="hdr-tools">
+      <button class="hdr-btn hdr-btn--cmdk" type="button" data-cmdk-open aria-haspopup="dialog" aria-label="打开档案指令台">Ctrl K</button>
+      <button class="hdr-btn" type="button" data-theme-toggle aria-pressed="false" aria-label="切换明暗主题">◐</button>
+      <button class="hdr-btn nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="打开菜单">MENU</button>
+    </div>
+  </div>
+  <div class="scroll-progress" aria-hidden="true"><span></span></div>
+</header>

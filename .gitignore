@@ -1,0 +1,28 @@
+# === 本地私密目录与 AI 编辑器会话记忆（含运维记录，绝对不可提交） ===
+private/
+.workbuddy/
+
+# === Hugo 构建产物与缓存 ===
+site/public/
+site/resources/_gen/
+site/.hugo_build.lock
+*.hugo_build.lock
+
+# === Archify 中间生成与校验目录（成品 HTML 放 site/static/diagrams/） ===
+.archify/
+
+# === 环境变量与敏感凭据 ===
+.env
+.env.*
+*.pem
+*.key
+id_rsa*
+
+# === 备份与系统临时文件 ===
+*.bak
+*.bak_*
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

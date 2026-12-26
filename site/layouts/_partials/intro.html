@@ -1,0 +1,20 @@
+<div class="intro" aria-hidden="true">
+  <div class="container intro__grid">
+    {{ range seq 0 11 }}
+      <span class="intro__col" style="--i:{{ . }}"></span>
+    {{ end }}
+  </div>
+  <div class="container intro__center">
+    <div class="intro__lockup">
+      <span class="intro__mark"></span>
+      <div class="intro__wordmark">
+        <span class="intro__mask"><span class="intro__char" style="--i:0">K</span></span><span class="intro__mask"><span class="intro__char" style="--i:1">D</span></span><span class="intro__mask"><span class="intro__char" style="--i:2">O</span></span><span class="intro__mask"><span class="intro__char" style="--i:3">O</span></span><span class="intro__mask"><span class="intro__char" style="--i:4">M</span></span><span class="intro__mask"><span class="intro__char intro__char--dot" style="--i:5">.</span></span>
+      </div>
+    </div>
+  </div>
+  <div class="container intro__foot">
+    <span class="intro__count t-mono">000</span>
+    <span class="intro__label t-mono">{{ .Site.Params.archiveLabel }}</span>
+  </div>
+  <div class="intro__bar"><span></span></div>
+</div>

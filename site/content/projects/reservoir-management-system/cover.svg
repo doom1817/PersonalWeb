@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" role="img" aria-label="Reservoir topographic contour concept">
+  <rect width="960" height="600" fill="#ECEAE3"/>
+  <g stroke="#D5D3CB" stroke-width="1">
+    <line x1="160" y1="0" x2="160" y2="600"/><line x1="320" y1="0" x2="320" y2="600"/>
+    <line x1="480" y1="0" x2="480" y2="600"/><line x1="640" y1="0" x2="640" y2="600"/>
+    <line x1="800" y1="0" x2="800" y2="600"/>
+    <line x1="0" y1="150" x2="960" y2="150"/><line x1="0" y1="300" x2="960" y2="300"/>
+    <line x1="0" y1="450" x2="960" y2="450"/>
+  </g>
+  <g fill="none" stroke="#85867F" stroke-width="1.2" opacity="0.65">
+    <path d="M80 420 C190 360, 260 220, 410 210 C560 200, 620 110, 760 140 C850 160, 900 260, 860 370 C820 480, 660 510, 510 490 C360 470, 200 500, 80 420 Z"/>
+    <path d="M160 390 C250 340, 310 250, 430 245 C540 240, 610 170, 710 195 C790 215, 810 295, 770 365 C730 435, 600 455, 490 440 C370 425, 250 450, 160 390 Z"/>
+    <path d="M245 360 C310 325, 360 280, 450 280 C535 280, 595 230, 665 250 C720 265, 725 320, 690 365 C655 405, 560 415, 475 405 C385 395, 305 405, 245 360 Z"/>
+  </g>
+  <path d="M330 340 C375 315, 420 302, 478 308 C535 314, 580 285, 622 304 C655 319, 645 358, 605 376 C560 396, 480 392, 420 384 C368 377, 315 362, 330 340 Z" fill="rgba(217,54,50,0.09)" stroke="#D93632" stroke-width="2"/>
+  <g fill="#20211E" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="14">
+    <text x="48" y="56">FIG. 01 / TOPOGRAPHIC HYDROLOGY MODEL</text>
+    <text x="48" y="556" fill="#62635D">CONCEPT DIAGRAM · RESERVOIR MANAGEMENT SYSTEM</text>
+  </g>
+  <rect x="48" y="72" width="32" height="4" fill="#D93632"/>
+</svg>

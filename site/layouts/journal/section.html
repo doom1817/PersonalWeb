@@ -1,0 +1,27 @@
+{{ define "main" }}
+  {{ $entries := .Pages.ByDate.Reverse }}
+  <section class="page-header" data-section="02 / JOURNAL">
+    <div class="container">
+      <div class="t-mono t-muted" style="margin-bottom: var(--space-3);">
+        <span class="t-accent">02 /</span> CHRONOLOGICAL LOG · {{ printf "%02d" (len $entries) }} ENTRIES
+      </div>
+      <h1 class="t-page-title">{{ .Title }}</h1>
+      {{ with .RawSummary }}<p class="page-header__lead">{{ . | plainify }}</p>{{ end }}
+    </div>
+  </section>
+
+  <section class="page-body">
+    <div class="container">
+      {{ range $entries.GroupByDate "2006" }}
+        <div class="archive-group">
+          <div class="archive-group__year">{{ .Key }}</div>
+          <ul class="journal-list" style="border-top:0;">
+            {{ range .Pages }}
+              {{ partial "journal-row.html" . }}
+            {{ end }}
+          </ul>
+        </div>
+      {{ end }}
+    </div>
+  </section>
+{{ end }}

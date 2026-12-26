@@ -1,0 +1,35 @@
+{{ define "main" }}
+  <article class="project-detail" data-section="02 / JOURNAL">
+    <div class="container">
+      <div class="project-detail__back">
+        <a class="text-link" href="/journal/">← Back to Journal</a>
+      </div>
+
+      <header class="project-detail__header" style="max-width: var(--reading-max);">
+        <div class="project-detail__eyebrow">
+          <span class="t-accent">JOURNAL</span>
+          <span>/</span>
+          <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>
+          {{ with .Params.category }}<span class="tag">{{ . }}</span>{{ end }}
+        </div>
+        <h1 class="t-page-title">{{ .Title }}</h1>
+        {{ with .RawSummary }}<p class="project-detail__summary">{{ . | plainify }}</p>{{ end }}
+      </header>
+
+      <div class="prose" style="margin-top: var(--space-8);">
+        {{ .Content }}
+      </div>
+
+      <nav class="project-pager" style="max-width: var(--reading-max);" aria-label="相邻日记导航">
+        {{ with .PrevInSection }}
+          <a class="text-link" href="{{ .RelPermalink }}">← {{ .Title }}</a>
+        {{ else }}
+          <span></span>
+        {{ end }}
+        {{ with .NextInSection }}
+          <a class="text-link" href="{{ .RelPermalink }}">{{ .Title }} <span class="arrow">→</span></a>
+        {{ end }}
+      </nav>
+    </div>
+  </article>
+{{ end }}

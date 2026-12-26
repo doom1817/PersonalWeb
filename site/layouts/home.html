@@ -1,0 +1,90 @@
+{{ define "main" }}
+  {{ $projects := where .Site.RegularPages "Section" "projects" }}
+  {{ $featuredProjects := where $projects "Params.featured" true }}
+  {{ if not $featuredProjects }}{{ $featuredProjects = first 3 $projects.ByWeight }}{{ end }}
+  {{ $journals := (where .Site.RegularPages "Section" "journal").ByDate.Reverse }}
+
+  <section class="home-hero" data-section="00 / OVERVIEW">
+    <div class="container home-hero__grid">
+      <div class="home-hero__main">
+        <h1 class="t-display home-hero__title" data-reveal style="--i:0">
+          {{ .Site.Params.heroTitle }}<span class="dot">.</span>
+        </h1>
+        <p class="home-hero__subtitle" data-reveal style="--i:1">{{ .Site.Params.heroSubtitle }}</p>
+        <div class="home-hero__actions" data-reveal style="--i:2">
+          <a class="btn-primary" href="/projects/">Explore projects <span aria-hidden="true">→</span></a>
+          <a class="text-link" href="/journal/">Read journal <span class="arrow" aria-hidden="true">→</span></a>
+        </div>
+      </div>
+
+      <aside class="home-hero__aside" aria-label="当前状态与档案索引">
+        <div class="hero-panel hero-panel--muted" data-reveal style="--i:3">
+          <div class="hero-panel__top">
+            <span class="status-dot">NOW / STATUS</span>
+            <span class="t-muted">{{ .Site.Params.nowUpdated }}</span>
+          </div>
+          <p class="hero-panel__text">{{ .Site.Params.nowFocus }}</p>
+        </div>
+
+        <div class="hero-panel" data-reveal style="--i:4">
+          <div class="hero-panel__top">
+            <span>ARCHIVE INDEX</span>
+            <span class="t-accent">{{ .Site.Params.heroIndex }}</span>
+          </div>
+          <dl class="hero-stats">
+            <div>
+              <dt>Projects</dt>
+              <dd data-count-to="{{ len $projects }}" data-count-pad="2">{{ printf "%02d" (len $projects) }}</dd>
+            </div>
+            <div>
+              <dt>Journal</dt>
+              <dd data-count-to="{{ len $journals }}" data-count-pad="2">{{ printf "%02d" (len $journals) }}</dd>
+            </div>
+            <div>
+              <dt>Est.</dt>
+              <dd data-count-to="2026" data-count-from="2020">2026</dd>
+            </div>
+          </dl>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="page-section" data-section="01 / PROJECTS">
+    <div class="container">
+      {{ partial "section-heading.html" (dict "index" "01" "title" "Selected Projects" "linkURL" "/projects/" "linkText" "View all") }}
+      <div class="project-grid">
+        {{ range $i, $p := first 3 $featuredProjects.ByWeight }}
+          {{ partial "project-card.html" (dict "page" $p "featured" (eq $i 0)) }}
+        {{ end }}
+      </div>
+    </div>
+  </section>
+
+  <section class="page-section" data-section="02 / JOURNAL">
+    <div class="container home-split">
+      <div class="home-split__journal">
+        {{ partial "section-heading.html" (dict "index" "02" "title" "Recent Journal" "linkURL" "/journal/" "linkText" "View all") }}
+        <ul class="journal-list">
+          {{ range first 5 $journals }}
+            {{ partial "journal-row.html" . }}
+          {{ end }}
+        </ul>
+      </div>
+
+      <div class="home-split__about">
+        <div>
+          {{ partial "section-heading.html" (dict "index" "03" "title" "About") }}
+          <p class="t-secondary" style="margin-bottom: var(--space-6); line-height: 1.8;">
+            Hi, I'm <strong>{{ .Site.Params.author }}</strong>. {{ .Site.Params.heroNote }}
+          </p>
+          <a class="text-link" href="/about/">Learn more about {{ .Site.Params.author }} <span class="arrow" aria-hidden="true">→</span></a>
+        </div>
+        <div class="swiss-mark" aria-hidden="true">
+          <span class="swiss-mark__solid"></span>
+          <span class="swiss-mark__ring"></span>
+        </div>
+      </div>
+    </div>
+  </section>
+{{ end }}

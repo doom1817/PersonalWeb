@@ -1,0 +1,34 @@
+{{ define "main" }}
+  {{ $all := (where .Site.RegularPages "Section" "in" (slice "projects" "journal")).ByDate.Reverse }}
+  <section class="page-header" data-section="04 / ARCHIVE">
+    <div class="container">
+      <div class="t-mono t-muted" style="margin-bottom: var(--space-3);">
+        <span class="t-accent">04 /</span> FULL ARCHIVE · {{ printf "%02d" (len $all) }} RECORDS
+      </div>
+      <h1 class="t-page-title">{{ .Title }}</h1>
+      {{ with .RawSummary }}<p class="page-header__lead">{{ . | plainify }}</p>{{ end }}
+    </div>
+  </section>
+
+  <section class="page-body">
+    <div class="container">
+      {{ range $all.GroupByDate "2006" }}
+        <div class="archive-group">
+          <div class="archive-group__year">{{ .Key }}</div>
+          <ul class="journal-list" style="border-top:0;">
+            {{ range .Pages }}
+              <li class="journal-row">
+                <a class="journal-row__link" href="{{ .RelPermalink }}">
+                  <time class="journal-row__date" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>
+                  <span class="journal-row__title">{{ .Title }}</span>
+                  <span class="journal-row__cat">{{ if eq .Section "projects" }}Project{{ else }}{{ .Params.category | default "Journal" }}{{ end }}</span>
+                  <span class="journal-row__arrow" aria-hidden="true">→</span>
+                </a>
+              </li>
+            {{ end }}
+          </ul>
+        </div>
+      {{ end }}
+    </div>
+  </section>
+{{ end }}

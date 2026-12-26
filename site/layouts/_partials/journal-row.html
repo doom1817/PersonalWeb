@@ -1,0 +1,36 @@
+<li class="journal-row">
+  <div class="journal-row__main">
+    <a class="journal-row__link" href="{{ .RelPermalink }}">
+      <time class="journal-row__date" datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006.01.02" }}</time>
+      <span class="journal-row__title">{{ .Title }}</span>
+      {{ with .Params.category }}<span class="journal-row__cat">{{ . }}</span>{{ end }}
+      <span class="journal-row__arrow" aria-hidden="true">→</span>
+    </a>
+    <button
+      class="journal-row__peek"
+      type="button"
+      aria-expanded="false"
+      aria-controls="peek-{{ .File.UniqueID }}"
+      aria-label="快速预览：{{ .Title }}"
+      hidden
+    >+</button>
+  </div>
+  <div class="journal-row__panel" id="peek-{{ .File.UniqueID }}" hidden>
+    <div class="journal-row__panel-inner">
+      <div class="journal-row__panel-body">
+        {{ with .RawSummary }}
+          <p>{{ . | plainify }}</p>
+        {{ end }}
+        <div class="journal-row__panel-meta">
+          <span>{{ .WordCount }} 字 · 约 {{ .ReadingTime }} 分钟</span>
+          {{ range .Params.relatedProjects }}
+            {{ with site.GetPage (printf "/projects/%s" .) }}
+              <a class="text-link" href="{{ .RelPermalink }}">关联项目：{{ .Title }} <span class="arrow" aria-hidden="true">→</span></a>
+            {{ end }}
+          {{ end }}
+          <a class="text-link" href="{{ .RelPermalink }}">阅读全文 <span class="arrow" aria-hidden="true">→</span></a>
+        </div>
+      </div>
+    </div>
+  </div>
+</li>

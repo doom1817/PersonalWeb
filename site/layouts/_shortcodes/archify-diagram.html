@@ -1,0 +1,24 @@
+{{- $src := .Get "src" -}}
+{{- $title := .Get "title" | default "Interactive Architecture Diagram" -}}
+{{- $height := .Get "height" | default "700" -}}
+{{- $caption := .Get "caption" | default "支持拖拽平移、滚轮缩放、点击节点查看详情，以及右上角切换明暗主题或静态/流动模式。" -}}
+
+<figure class="archify-embed">
+  <div class="archify-embed__bar">
+    <span class="archify-embed__title t-mono">{{ $title }}</span>
+    <a class="text-link archify-embed__open" href="{{ $src }}" target="_blank" rel="noopener noreferrer">
+      Full view <span class="arrow" aria-hidden="true">↗</span>
+    </a>
+  </div>
+  <div class="archify-embed__frame" style="{{ printf "height: %spx;" $height | safeCSS }}">
+    <iframe
+      src="{{ $src }}"
+      title="{{ $title }}"
+      loading="lazy"
+      sandbox="allow-scripts allow-same-origin allow-downloads"
+    ></iframe>
+  </div>
+  {{ with $caption }}
+    <figcaption class="archify-embed__caption t-mono">{{ . }}</figcaption>
+  {{ end }}
+</figure>

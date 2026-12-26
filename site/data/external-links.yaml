@@ -1,0 +1,17 @@
+# 精选外链配置（仅保留已配置的三个核心入口）
+groups:
+  - name: "Code"
+    items:
+      - label: "GitHub"
+        url: "https://github.com/doom1817"
+        note: "开源代码、工具实验与项目仓库"
+  - name: "Writing"
+    items:
+      - label: "kdoom · CSDN 博客"
+        url: "https://blog.csdn.net/doom_1817?type=blog"
+        note: "完整技术长文与专项学习笔记"
+  - name: "Contact"
+    items:
+      - label: "doom1817@163.com"
+        url: "mailto:doom1817@163.com"
+        note: "邮件联系与交流"

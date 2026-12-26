@@ -1,0 +1,46 @@
+{{ $page := .page }}
+{{ $featured := .featured | default false }}
+{{ $vtSlug := $page.File.ContentBaseName | urlize }}
+{{ $coverRes := false }}
+{{ with $page.Params.cover }}
+  {{ $coverRes = $page.Resources.GetMatch . }}
+{{ end }}
+
+<article
+  class="project-card{{ if $featured }} project-card--featured{{ end }}"
+  data-project-type="{{ $page.Params.projectType | default "Other" }}"
+>
+  <a class="project-card__link" href="{{ $page.RelPermalink }}">
+    {{ if $coverRes }}
+      <div
+        class="project-card__media"
+        style="{{ printf "view-transition-name: vt-cover-%s;" $vtSlug | safeCSS }}"
+        {{ if eq $coverRes.MediaType.SubType "svg" }}data-svg-draw{{ end }}
+      >
+        {{ if eq $coverRes.MediaType.SubType "svg" }}
+          {{ $coverRes.Content | safeHTML }}
+        {{ else }}
+          <img src="{{ $coverRes.RelPermalink }}" alt="{{ $page.Title }} cover" loading="{{ if $featured }}eager{{ else }}lazy{{ end }}">
+        {{ end }}
+      </div>
+    {{ end }}
+    <div class="project-card__body">
+      <div class="project-card__meta">
+        <span>{{ $page.Params.year | default ($page.Date.Format "2006") }} · {{ $page.Params.projectType | default "Project" }}</span>
+        {{ with $page.Params.status }}<span class="tag tag--status">{{ . }}</span>{{ end }}
+      </div>
+      <h3 class="project-card__title" style="{{ printf "view-transition-name: vt-title-%s;" $vtSlug | safeCSS }}">{{ $page.Title }}</h3>
+      {{ with $page.RawSummary }}
+        <p class="project-card__summary">{{ . | plainify }}</p>
+      {{ end }}
+      <div class="project-card__footer">
+        <ul class="tag-list" aria-label="技术栈">
+          {{ range first 3 $page.Params.technologies }}
+            <li class="tag">{{ . }}</li>
+          {{ end }}
+        </ul>
+        <span class="project-card__arrow" aria-hidden="true">→</span>
+      </div>
+    </div>
+  </a>
+</article>

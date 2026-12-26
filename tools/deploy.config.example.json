@@ -1,0 +1,7 @@
+{
+  "serverHost": "YOUR_SERVER_IP",
+  "sshPort": 22,
+  "sshUser": "root",
+  "sshKeyPath": "C:\\Users\\YOUR_NAME\\.ssh\\id_rsa",
+  "remoteWebRoot": "/www/wwwroot/www.kdoom.online"
+}

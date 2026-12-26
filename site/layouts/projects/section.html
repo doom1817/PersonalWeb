@@ -1,0 +1,40 @@
+{{ define "main" }}
+  {{ $projects := .Pages.ByWeight }}
+  {{ $types := slice }}
+  {{ range $projects }}
+    {{ with .Params.projectType }}
+      {{ if not (in $types .) }}{{ $types = $types | append . }}{{ end }}
+    {{ end }}
+  {{ end }}
+
+  <section class="page-header" data-section="01 / PROJECTS">
+    <div class="container">
+      <div class="t-mono t-muted" style="margin-bottom: var(--space-3);">
+        <span class="t-accent">01 /</span> INDEX · <span data-project-count>{{ printf "%02d" (len $projects) }}</span> ITEMS
+      </div>
+      <h1 class="t-page-title">{{ .Title }}</h1>
+      {{ with .RawSummary }}<p class="page-header__lead">{{ . | plainify }}</p>{{ end }}
+    </div>
+  </section>
+
+  <section class="page-body">
+    <div class="container">
+      <div class="filter-bar" data-project-filters role="group" aria-label="按项目类型筛选">
+        <button class="filter-btn" type="button" data-filter="all" aria-pressed="true">All</button>
+        {{ range $types }}
+          <button class="filter-btn" type="button" data-filter="{{ . }}" aria-pressed="false">{{ . }}</button>
+        {{ end }}
+      </div>
+
+      <div class="project-grid">
+        {{ range $projects }}
+          {{ partial "project-card.html" (dict "page" . "featured" false) }}
+        {{ end }}
+      </div>
+
+      <div class="empty-state" data-project-empty hidden>
+        当前分类下暂无项目，点击上方 All 返回全部列表。
+      </div>
+    </div>
+  </section>
+{{ end }}

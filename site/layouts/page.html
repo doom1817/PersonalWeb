@@ -1,0 +1,19 @@
+{{ define "main" }}
+  <section class="page-header" data-section="03 / ABOUT">
+    <div class="container">
+      <div class="t-mono t-muted" style="margin-bottom: var(--space-3);">
+        <span class="t-accent">INFO /</span> {{ upper .Title }}
+      </div>
+      <h1 class="t-page-title">{{ .Title }}</h1>
+      {{ with .RawSummary }}<p class="page-header__lead">{{ . | plainify }}</p>{{ end }}
+    </div>
+  </section>
+
+  <section class="page-body">
+    <div class="container">
+      <div class="prose">
+        {{ .Content }}
+      </div>
+    </div>
+  </section>
+{{ end }}

@@ -1,0 +1,44 @@
+{{ $items := slice }}
+{{ range (where site.RegularPages "Section" "in" (slice "projects" "journal")).ByDate.Reverse }}
+  {{ $type := "Journal" }}
+  {{ if eq .Section "projects" }}{{ $type = "Project" }}{{ end }}
+  {{ $items = $items | append (dict
+    "title" .Title
+    "url" .RelPermalink
+    "type" $type
+    "date" (.Date.Format "2006.01.02")
+    "summary" (.RawSummary | plainify | truncate 120)
+  ) }}
+{{ end }}
+{{ range (slice "/about" "/archive" "/links") }}
+  {{ with site.GetPage . }}
+    {{ $items = $items | append (dict
+      "title" .Title
+      "url" .RelPermalink
+      "type" "Page"
+      "date" (.Date.Format "2006.01.02")
+      "summary" (.RawSummary | plainify | truncate 120)
+    ) }}
+  {{ end }}
+{{ end }}
+{{ $idx := $items | jsonify | resources.FromString "search-index.json" | fingerprint }}
+
+<dialog class="cmdk" id="cmdk-dialog" aria-label="档案指令台" data-index-url="{{ $idx.RelPermalink }}">
+  <div class="cmdk__box">
+    <div class="cmdk__head">
+      <input
+        class="cmdk__input"
+        type="search"
+        placeholder="搜索档案或输入指令…"
+        aria-label="搜索档案或输入指令"
+        aria-controls="cmdk-list"
+        autocomplete="off"
+      >
+    </div>
+    <ul class="cmdk__list" id="cmdk-list" role="listbox"></ul>
+    <p class="cmdk__empty" hidden>未找到匹配的档案或指令。</p>
+    <div class="cmdk__foot t-mono">
+      <span>↑↓ 选择 · Enter 打开 · Esc 关闭</span>
+    </div>
+  </div>
+</dialog>

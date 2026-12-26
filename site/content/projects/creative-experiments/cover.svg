@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" role="img" aria-label="Creative experiments geometric wave concept">
+  <rect width="960" height="600" fill="#20211E"/>
+  <g fill="none" stroke="#FAF9F6" stroke-width="1.2" opacity="0.55">
+    <path d="M0 360 Q 240 200, 480 310 T 960 250"/>
+    <path d="M0 390 Q 240 230, 480 340 T 960 280"/>
+    <path d="M0 420 Q 240 260, 480 370 T 960 310"/>
+    <path d="M0 330 Q 240 170, 480 280 T 960 220"/>
+    <path d="M0 300 Q 240 140, 480 250 T 960 190"/>
+  </g>
+  <path d="M0 345 Q 240 185, 480 295 T 960 235" fill="none" stroke="#D93632" stroke-width="2.2"/>
+  <g fill="#FAF9F6" font-family="ui-monospace, Menlo, Consolas, monospace" font-size="14">
+    <text x="48" y="56">FIG. 02 / GENERATIVE GRID STUDY</text>
+    <text x="48" y="556" fill="#A8A69E">CREATIVE EXPERIMENTS · PROTOTYPE</text>
+  </g>
+</svg>

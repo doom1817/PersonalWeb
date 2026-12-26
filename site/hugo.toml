@@ -1,0 +1,62 @@
+baseURL = "https://kdoom.online/"
+locale = "zh-cn"
+defaultContentLanguage = "zh-cn"
+title = "Kdoom — Personal Archive"
+hasCJKLanguage = true
+enableRobotsTXT = true
+disableKinds = ["taxonomy", "term"]
+
+[permalinks]
+  projects = "/projects/:contentbasename/"
+  journal = "/journal/:year/:month/:contentbasename/"
+
+[params]
+  brand = "KDOOM."
+  author = "Kdoom"
+  archiveLabel = "PERSONAL ARCHIVE · EST. 2026"
+  description = "A structured personal space for projects, learning records, and daily notes."
+  heroTitle = "Personal Archive"
+  heroSubtitle = "Projects, learning logs, and things worth keeping."
+  heroIndex = "01 / 06"
+  heroNote = "A personal space for software systems, structured study notes, and quiet reflections."
+  defaultTheme = "light"
+  accentColor = "red"
+  nowFocus = "C# / .NET 上位机 · 系统架构 · Personal Archive"
+  nowUpdated = "2026-12-18"
+  # 备案信息（留空不渲染；公安备案通过后填入 policeNumber 与纯数字 policeCode 即可自动生成查询链接）
+  icpNumber = "渝ICP备2026034656号"
+  policeNumber = ""
+  policeCode = ""
+
+[menu]
+  [[menu.main]]
+    name = "Projects"
+    pageRef = "/projects"
+    weight = 10
+  [[menu.main]]
+    name = "Journal"
+    pageRef = "/journal"
+    weight = 20
+  [[menu.main]]
+    name = "About"
+    pageRef = "/about"
+    weight = 30
+  [[menu.main]]
+    name = "Archive"
+    pageRef = "/archive"
+    weight = 40
+  [[menu.main]]
+    name = "Links"
+    pageRef = "/links"
+    weight = 50
+
+[markup]
+  [markup.goldmark]
+    [markup.goldmark.renderer]
+      unsafe = false
+  [markup.highlight]
+    style = "github"
+    lineNos = false
+
+[sitemap]
+  changeFreq = "monthly"

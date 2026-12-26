@@ -1,0 +1,19 @@
+{{- $dest := .Destination -}}
+{{- $res := .Page.Resources.GetMatch $dest -}}
+{{- $src := $dest -}}
+{{- if $res -}}
+  {{- $src = $res.RelPermalink -}}
+{{- end -}}
+<figure class="md-figure">
+  <img
+    src="{{ $src | safeURL }}"
+    alt="{{ .Text }}"
+    loading="lazy"
+    decoding="async"
+    data-lightbox
+    {{- with $res }}{{ if ne .MediaType.SubType "svg" }} width="{{ .Width }}" height="{{ .Height }}"{{ end }}{{ end -}}
+  >
+  {{- with .Title }}
+    <figcaption class="t-mono">{{ . }}</figcaption>
+  {{- end }}
+</figure>

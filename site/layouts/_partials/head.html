@@ -1,0 +1,77 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{{ $pageTitle := cond .IsHome .Site.Title (printf "%s · %s" .Title .Site.Params.brand) }}
+{{ $pageDesc := .Site.Params.description }}
+{{ with .RawSummary }}{{ $pageDesc = . | plainify }}{{ end }}
+<title>{{ $pageTitle }}</title>
+<meta name="description" content="{{ $pageDesc }}">
+<link rel="canonical" href="{{ .Permalink }}">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+
+{{ $ogImage := "/images/og-default.png" | absURL }}
+{{ $ogWidth := 1200 }}
+{{ $ogHeight := 630 }}
+{{ with .Params.ogImage }}
+  {{ $ogImage = . | absURL }}
+  {{ $ogWidth = 0 }}
+  {{ $ogHeight = 0 }}
+{{ else }}
+  {{ with .Params.cover }}
+    {{ with $.Resources.GetMatch . }}
+      {{ if ne .MediaType.SubType "svg" }}
+        {{ $ogImage = .Permalink }}
+        {{ $ogWidth = .Width }}
+        {{ $ogHeight = .Height }}
+      {{ end }}
+    {{ end }}
+  {{ end }}
+{{ end }}
+
+<meta property="og:site_name" content="{{ .Site.Title }}">
+<meta property="og:title" content="{{ $pageTitle }}">
+<meta property="og:description" content="{{ $pageDesc }}">
+<meta property="og:type" content="{{ if .IsPage }}article{{ else }}website{{ end }}">
+<meta property="og:url" content="{{ .Permalink }}">
+<meta property="og:image" content="{{ $ogImage }}">
+{{ if and (gt $ogWidth 0) (gt $ogHeight 0) }}
+<meta property="og:image:width" content="{{ $ogWidth }}">
+<meta property="og:image:height" content="{{ $ogHeight }}">
+{{ end }}
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{{ $pageTitle }}">
+<meta name="twitter:description" content="{{ $pageDesc }}">
+<meta name="twitter:image" content="{{ $ogImage }}">
+{{ with .OutputFormats.Get "RSS" }}
+  <link rel="alternate" type="application/rss+xml" title="{{ $.Site.Title }}" href="{{ .RelPermalink }}">
+{{ end }}
+
+<script>
+(function(){
+  try {
+    var d = document.documentElement;
+    d.classList.add('js');
+    var t = localStorage.getItem('kdoom-theme');
+    if (t === 'dark' || (!t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      d.dataset.theme = 'dark';
+    }
+    var rm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!rm && !sessionStorage.getItem('kdoom-intro')) {
+      d.classList.add('intro-active');
+    }
+  } catch (e) {}
+})();
+</script>
+
+{{ $cssFiles := slice
+  (resources.Get "css/01-tokens.css")
+  (resources.Get "css/02-base.css")
+  (resources.Get "css/03-layout.css")
+  (resources.Get "css/04-components.css")
+  (resources.Get "css/05-pages.css")
+  (resources.Get "css/06-interactions.css")
+}}
+{{ $style := $cssFiles | resources.Concat "css/main.css" | minify | fingerprint }}
+<link rel="stylesheet" href="{{ $style.RelPermalink }}" integrity="{{ $style.Data.Integrity }}">
+
+{{ $mainJS := resources.Get "js/main.js" | js.Build (dict "minify" true) | fingerprint }}
+<script defer src="{{ $mainJS.RelPermalink }}" integrity="{{ $mainJS.Data.Integrity }}"></script>

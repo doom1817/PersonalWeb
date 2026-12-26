@@ -1,0 +1,128 @@
+{{ define "main" }}
+  {{ $vtSlug := .File.ContentBaseName | urlize }}
+  {{ $coverRes := false }}
+  {{ with .Params.cover }}
+    {{ $coverRes = $.Resources.GetMatch . }}
+  {{ end }}
+  {{ $hasLinks := false }}
+  {{ with .Params.links }}
+    {{ if or .repository .demo .article }}{{ $hasLinks = true }}{{ end }}
+  {{ end }}
+
+  <article class="project-detail" data-section="{{ printf "01 / PROJECT · %s" (.Title | truncate 22) }}">
+    <div class="container">
+      <div class="project-detail__back">
+        <a class="text-link" href="/projects/">← Back to Projects</a>
+      </div>
+
+      <header class="project-detail__header">
+        <div class="project-detail__eyebrow">
+          <span class="t-accent">PROJECT</span>
+          <span>/</span>
+          <span>{{ .Params.year | default (.Date.Format "2006") }}</span>
+          {{ with .Params.projectType }}<span>· {{ . }}</span>{{ end }}
+          {{ with .Params.status }}<span class="tag tag--status">{{ . }}</span>{{ end }}
+        </div>
+
+        <h1 class="t-page-title" style="{{ printf "view-transition-name: vt-title-%s;" $vtSlug | safeCSS }}">{{ .Title }}</h1>
+        {{ with .RawSummary }}
+          <p class="project-detail__summary">{{ . | plainify }}</p>
+        {{ end }}
+
+        <div class="project-spec-board">
+          <div class="project-spec-board__facts">
+            <div class="project-spec-board__label t-mono">
+              <span class="t-accent">01</span> · METADATA
+            </div>
+            <dl class="project-facts">
+              <div>
+                <dt>Role</dt>
+                <dd>{{ .Params.role | default "Author" }}</dd>
+              </div>
+              <div>
+                <dt>Period</dt>
+                <dd>{{ .Params.year | default (.Date.Format "2006") }}</dd>
+              </div>
+              <div>
+                <dt>Status</dt>
+                <dd>{{ .Params.status | default "In Progress" }}</dd>
+              </div>
+              <div>
+                <dt>Type</dt>
+                <dd>{{ .Params.projectType | default "Software" }}</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div class="project-spec-board__stack">
+            <div class="project-spec-board__label t-mono">
+              <span class="t-accent">02</span> · TECH STACK{{ if $hasLinks }} &amp; LINKS{{ end }}
+            </div>
+            {{ with .Params.technologies }}
+              <ul class="tag-list" aria-label="技术栈">
+                {{ range . }}<li class="tag">{{ . }}</li>{{ end }}
+              </ul>
+            {{ end }}
+            {{ if $hasLinks }}
+              <div class="project-spec-board__links">
+                {{ with .Params.links.repository }}<a class="text-link" href="{{ . }}" target="_blank" rel="noopener noreferrer">Repository <span class="arrow">↗</span></a>{{ end }}
+                {{ with .Params.links.demo }}<a class="text-link" href="{{ . }}" target="_blank" rel="noopener noreferrer">Live Demo <span class="arrow">↗</span></a>{{ end }}
+                {{ with .Params.links.article }}<a class="text-link" href="{{ . }}" target="_blank" rel="noopener noreferrer">Related Article <span class="arrow">↗</span></a>{{ end }}
+              </div>
+            {{ end }}
+          </div>
+        </div>
+      </header>
+
+      {{ if .Params.heroDiagram }}
+        {{ $diagSrc := .Params.heroDiagram }}
+        {{ $diagTitle := .Params.heroDiagramTitle | default (printf "FIG. 01 — %s 交互式架构图" .Title) }}
+        {{ $diagHeight := .Params.heroDiagramHeight | default 720 }}
+        {{ $diagCaption := .Params.heroDiagramCaption | default "支持拖拽平移、滚轮缩放、点击节点查看详情，以及右上角切换明暗主题或静态/流动模式。" }}
+        <figure class="archify-embed project-detail__hero-diagram" style="{{ printf "view-transition-name: vt-cover-%s;" $vtSlug | safeCSS }}">
+          <div class="archify-embed__bar">
+            <span class="archify-embed__title t-mono">{{ $diagTitle }}</span>
+            <a class="text-link archify-embed__open" href="{{ $diagSrc }}" target="_blank" rel="noopener noreferrer">
+              Full view <span class="arrow" aria-hidden="true">↗</span>
+            </a>
+          </div>
+          <div class="archify-embed__frame" style="{{ printf "height: %vpx;" $diagHeight | safeCSS }}">
+            <iframe
+              src="{{ $diagSrc }}"
+              title="{{ $diagTitle }}"
+              loading="eager"
+              sandbox="allow-scripts allow-same-origin allow-downloads"
+            ></iframe>
+          </div>
+          {{ with $diagCaption }}
+            <figcaption class="archify-embed__caption t-mono">{{ . }}</figcaption>
+          {{ end }}
+        </figure>
+      {{ else if $coverRes }}
+        <figure class="project-detail__hero-media" style="{{ printf "view-transition-name: vt-cover-%s;" $vtSlug | safeCSS }}">
+          <img src="{{ $coverRes.RelPermalink }}" alt="{{ .Title }} visual" loading="eager" data-lightbox>
+          {{ with .Params.coverCaption }}
+            <figcaption>{{ . }}</figcaption>
+          {{ end }}
+        </figure>
+      {{ end }}
+
+      <div class="project-detail__body">
+        <div class="project-detail__content prose prose--wide-media">
+          {{ .Content }}
+        </div>
+      </div>
+
+      <nav class="project-pager" aria-label="相邻项目导航">
+        {{ with .PrevInSection }}
+          <a class="text-link" href="{{ .RelPermalink }}">← {{ .Title }}</a>
+        {{ else }}
+          <span></span>
+        {{ end }}
+        {{ with .NextInSection }}
+          <a class="text-link" href="{{ .RelPermalink }}">{{ .Title }} <span class="arrow">→</span></a>
+        {{ end }}
+      </nav>
+    </div>
+  </article>
+{{ end }}
