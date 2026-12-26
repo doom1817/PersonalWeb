@@ -1,25 +1,29 @@
-/* 07 · Swiss Companion — Archive Monitor Window & Typewriter Dialogue Bubble */
+/* 07 · Sorting Hat — Archive Monitor, Dialogue Bubble & Floating Pensieve/Map Panel */
 
 :root {
-  --k01-shell: #FAF9F6;
-  --k01-stroke: #20211E;
-  --k01-visor: #1C1D1A;
-  --k01-eye: #FAF9F6;
+  --hat-body: #FAF9F6;
+  --hat-body-shade: #E8E5DC;
+  --hat-highlight: #FFFFFF;
+  --hat-stroke: #20211E;
+  --hat-visor: #1C1D1A;
+  --hat-eye: #FAF9F6;
 }
 
 [data-theme="dark"] {
-  --k01-shell: #2A2B27;
-  --k01-stroke: #E6E5DD;
-  --k01-visor: #10110F;
-  --k01-eye: #F4F3EE;
+  --hat-body: #2A2B27;
+  --hat-body-shade: #1F201D;
+  --hat-highlight: #393A35;
+  --hat-stroke: #E6E5DD;
+  --hat-visor: #0F100E;
+  --hat-eye: #F4F3EE;
 }
 
-.intro-active .companion {
+.intro-active .hat-widget {
   opacity: 0;
   pointer-events: none;
 }
 
-.companion {
+.hat-widget {
   position: fixed;
   right: 24px;
   bottom: 24px;
@@ -31,14 +35,24 @@
   pointer-events: none;
 }
 
-.companion > * {
+.hat-widget[data-side="left"] {
+  align-items: flex-start;
+}
+
+.hat-widget > * {
   pointer-events: auto;
 }
 
-/* Dialogue Bubble */
-.companion__bubble {
+.hat-widget.is-dragging {
+  user-select: none;
+}
+
+/* ================================
+   1. Dialogue Bubble + Inline CTA
+   ================================ */
+.hat__bubble {
   position: relative;
-  width: 248px;
+  width: 264px;
   padding: 10px 12px 11px;
   background: var(--color-surface);
   color: var(--color-text);
@@ -47,14 +61,18 @@
   border-radius: var(--radius-sm);
   box-shadow: var(--shadow-overlay);
   transform-origin: bottom right;
-  animation: companion-pop 200ms var(--ease-standard) both;
+  animation: hat-pop 200ms var(--ease-standard) both;
 }
 
-.companion__bubble[hidden] {
+.hat-widget[data-side="left"] .hat__bubble {
+  transform-origin: bottom left;
+}
+
+.hat__bubble[hidden] {
   display: none;
 }
 
-.companion__bubble::after {
+.hat__bubble::after {
   content: "";
   position: absolute;
   right: 22px;
@@ -67,7 +85,12 @@
   transform: rotate(45deg);
 }
 
-.companion__bubble-meta {
+.hat-widget[data-side="left"] .hat__bubble::after {
+  right: auto;
+  left: 22px;
+}
+
+.hat__bubble-meta {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -77,12 +100,12 @@
   color: var(--color-text-muted);
 }
 
-.companion__bubble-tag {
+.hat__bubble-tag {
   color: var(--color-accent);
   font-weight: 700;
 }
 
-.companion__bubble-close {
+.hat__bubble-close {
   width: 18px;
   height: 18px;
   padding: 0;
@@ -99,84 +122,127 @@
   transition: color var(--motion-fast) var(--ease-standard);
 }
 
-.companion__bubble-close:hover {
+.hat__bubble-close:hover {
   color: var(--color-accent);
 }
 
-.companion__bubble-text {
+.hat__bubble-text {
   font-size: 0.8125rem;
-  line-height: 1.55;
+  line-height: 1.56;
   color: var(--color-text);
   word-break: break-word;
   cursor: pointer;
 }
 
-.companion__bubble-text.is-typing::after {
+.hat__bubble-text.is-typing::after {
   content: "▊";
   margin-left: 2px;
   color: var(--color-accent);
   font-family: var(--font-mono);
   font-size: 0.72em;
-  animation: companion-caret 720ms steps(2, end) infinite;
+  animation: hat-caret 700ms steps(2, end) infinite;
 }
 
-/* Archive Monitor Window */
-.companion__monitor {
-  width: 220px;
+.hat__bubble-cta {
+  margin-top: 8px;
+  padding-top: 7px;
+  border-top: 1px solid var(--color-border);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.hat__bubble-cta[hidden] {
+  display: none;
+}
+
+.hat__cta-btn {
+  padding: 3px 8px;
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-sm);
+  background: var(--color-accent-tint);
+  color: var(--color-accent);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background-color var(--motion-fast) var(--ease-standard),
+              color var(--motion-fast) var(--ease-standard);
+}
+
+.hat__cta-btn:hover {
+  background: var(--color-accent);
+  color: #FAF9F6;
+}
+
+/* ================================
+   2. Archive Monitor Window
+   ================================ */
+.hat__monitor {
+  width: 224px;
   background: var(--color-surface);
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-sm);
   box-shadow: var(--shadow-overlay);
   overflow: hidden;
-  transition: transform var(--motion-base) var(--ease-standard),
-              opacity var(--motion-base) var(--ease-standard),
-              border-color var(--motion-fast) var(--ease-standard);
+  transition: border-color var(--motion-fast) var(--ease-standard);
 }
 
-.companion__monitor:hover {
+.hat__monitor:hover {
   border-color: var(--color-text);
 }
 
-.companion[data-state="docked"] .companion__monitor {
+.hat-widget[data-state="docked"] .hat__monitor {
   display: none;
 }
 
-.companion__bar {
+.hat__bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px;
   padding: 6px 8px 6px 10px;
   background: var(--color-surface-muted);
   border-bottom: 1px solid var(--color-border);
-  font-size: 0.68rem;
+  font-size: 0.66rem;
   letter-spacing: 0.06em;
+  cursor: grab;
+  touch-action: none;
 }
 
-.companion__id {
+.hat-widget.is-dragging .hat__bar {
+  cursor: grabbing;
+}
+
+.hat__id {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   font-weight: 700;
   color: var(--color-text);
+  white-space: nowrap;
 }
 
-.companion__led {
+.hat__led {
   width: 7px;
   height: 7px;
   background: var(--color-accent);
   display: inline-block;
   flex-shrink: 0;
-  animation: companion-led 2.8s ease-in-out infinite;
+  animation: hat-led 2.8s ease-in-out infinite;
 }
 
-.companion__status {
+.hat-widget[data-mood="sleep"] .hat__led {
+  background: var(--color-text-muted);
+  animation: none;
+}
+
+.hat__status {
   margin-left: auto;
-  font-size: 0.64rem;
+  font-size: 0.62rem;
   color: var(--color-text-muted);
 }
 
-.companion__icon-btn {
+.hat__icon-btn {
   width: 20px;
   height: 20px;
   padding: 0;
@@ -191,22 +257,23 @@
   font-size: 0.85rem;
   line-height: 1;
   cursor: pointer;
+  flex-shrink: 0;
   transition: border-color var(--motion-fast) var(--ease-standard),
               color var(--motion-fast) var(--ease-standard);
 }
 
-.companion__icon-btn:hover {
+.hat__icon-btn:hover {
   border-color: var(--color-accent);
   color: var(--color-accent);
 }
 
-/* Monitor Stage (Architectural Grid Viewport) */
-.companion__stage {
+/* Viewport Stage */
+.hat__stage {
   position: relative;
   display: block;
   width: 100%;
-  height: 128px;
-  padding: 4px 10px 0;
+  height: 132px;
+  padding: 2px 10px 0;
   border: 0;
   background-color: var(--color-bg);
   background-image:
@@ -219,161 +286,187 @@
   text-align: left;
 }
 
-.companion__stage::before {
+.hat__stage::before {
   content: "";
   position: absolute;
   inset: 0;
-  background: radial-gradient(circle at 50% 60%, transparent 45%, var(--color-bg) 100%);
-  opacity: 0.55;
+  background: radial-gradient(circle at 50% 62%, transparent 45%, var(--color-bg) 100%);
+  opacity: 0.52;
   pointer-events: none;
 }
 
-.companion__telemetry {
+.hat__telemetry {
   position: absolute;
   top: 6px;
   right: 8px;
   z-index: 2;
-  font-size: 0.62rem;
+  font-size: 0.6rem;
+  letter-spacing: 0.06em;
   color: var(--color-text-muted);
   pointer-events: none;
 }
 
-.companion__scanline {
+.hat__scanline {
   position: absolute;
   left: 0;
   right: 0;
   top: 0;
   height: 1px;
   background: var(--color-accent);
-  opacity: 0.22;
+  opacity: 0.2;
   pointer-events: none;
-  animation: companion-scan 6s linear infinite;
+  animation: hat-scan 6.5s linear infinite;
 }
 
-.companion__svg {
+.hat__svg {
   position: relative;
   z-index: 1;
   width: 100%;
-  height: 124px;
+  height: 130px;
   margin-inline: auto;
   overflow: visible;
 }
 
-/* Character SVG Mechanics */
-.k01__body-float {
-  animation: k01-breathe 3.6s ease-in-out infinite;
-  transform-origin: 90px 108px;
+/* SVG Articulation & Moods */
+.hat-svg__root {
+  transform-origin: 90px 112px;
 }
 
-.k01__antenna {
-  transform-origin: 90px 28px;
-  transition: transform 240ms var(--ease-standard);
+.hat-svg__tip {
+  transform-origin: 90px 34px;
 }
 
-.companion__stage:hover .k01__antenna {
-  transform: rotate(-7deg);
+.hat-svg__brim {
+  transform-origin: 90px 106px;
 }
 
-.k01__ear {
+.hat-svg__eyes {
+  transition: transform 95ms linear;
+}
+
+.hat-svg__brow {
   transition: transform 220ms var(--ease-standard);
 }
 
-.k01__ear--l {
-  transform-origin: 48px 39px;
+.hat-svg__brow--l {
+  transform-origin: 71px 65px;
 }
 
-.k01__ear--r {
-  transform-origin: 132px 39px;
+.hat-svg__brow--r {
+  transform-origin: 109px 65px;
 }
 
-.companion__stage:hover .k01__ear--l {
-  transform: rotate(-8deg);
+.hat-widget[data-mood="curious"] .hat-svg__brow--l {
+  transform: translateY(-2.5px) rotate(-8deg);
 }
 
-.companion__stage:hover .k01__ear--r {
-  transform: rotate(8deg);
+.hat-widget[data-mood="curious"] .hat-svg__brow--r {
+  transform: translateY(1px) rotate(5deg);
 }
 
-.k01__eyes {
-  transition: transform 110ms linear;
+.hat-widget[data-mood="happy"] .hat-svg__brow--l {
+  transform: translateY(-2px) rotate(-6deg);
 }
 
-.k01__eye {
+.hat-widget[data-mood="happy"] .hat-svg__brow--r {
+  transform: translateY(-2px) rotate(6deg);
+}
+
+.hat-widget[data-mood="alert"] .hat-svg__brow--l {
+  transform: translateY(-3px) rotate(12deg);
+}
+
+.hat-widget[data-mood="alert"] .hat-svg__brow--r {
+  transform: translateY(-3px) rotate(-12deg);
+}
+
+.hat-widget[data-mood="sleep"] .hat-svg__brow--l,
+.hat-widget[data-mood="sleep"] .hat-svg__brow--r {
+  transform: translateY(2px);
+}
+
+.hat-svg__eye {
   transform-box: fill-box;
   transform-origin: center;
-  animation: k01-blink 5.4s ease-in-out infinite;
+  animation: hat-blink 5.2s ease-in-out infinite;
 }
 
-.k01__face {
+.hat-svg__mood {
   display: none;
 }
 
-.companion[data-mood="idle"] .k01__face--idle,
-.companion[data-mood="curious"] .k01__face--idle {
+.hat-widget[data-mood="idle"] .hat-svg__mood--idle,
+.hat-widget[data-mood="curious"] .hat-svg__mood--idle {
   display: inline;
 }
 
-.companion[data-mood="happy"] .k01__face--happy {
+.hat-widget[data-mood="happy"] .hat-svg__mood--happy {
   display: inline;
 }
 
-.companion[data-mood="night"] .k01__face--night {
+.hat-widget[data-mood="sleep"] .hat-svg__mood--sleep {
   display: inline;
 }
 
-.companion[data-mood="alert"] .k01__face--alert {
+.hat-widget[data-mood="night"] .hat-svg__mood--night {
   display: inline;
 }
 
-.companion[data-mood="curious"] .k01__body-float {
-  transform: rotate(-2.5deg);
+.hat-widget[data-mood="alert"] .hat-svg__mood--alert {
+  display: inline;
 }
 
-.companion.is-bouncing .k01__body-float {
-  animation: k01-hop 360ms var(--ease-standard);
-}
-
-.k01__zzz {
+.hat-svg__zzz {
   opacity: 0;
   pointer-events: none;
 }
 
-.companion[data-mood="night"] .k01__zzz {
-  animation: k01-zzz 2.6s ease-in-out infinite;
+.hat-widget[data-mood="sleep"] .hat-svg__zzz {
+  opacity: 1;
 }
 
-/* Action Strip */
-.companion__actions {
+.hat-widget[data-mood="sleep"] .hat-svg__z1 {
+  animation: hat-zzz 2.4s ease-in-out infinite;
+}
+
+.hat-widget[data-mood="sleep"] .hat-svg__z2 {
+  animation: hat-zzz 2.4s 0.75s ease-in-out infinite;
+}
+
+/* Action Strip (ASK / ROAM / MAP) */
+.hat__actions {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   border-top: 1px solid var(--color-border);
   background: var(--color-surface);
 }
 
-.companion__act {
-  height: 28px;
+.hat__act {
+  height: 29px;
   border: 0;
   border-right: 1px solid var(--color-border);
   background: transparent;
   color: var(--color-text-secondary);
-  font-size: 0.66rem;
+  font-size: 0.68rem;
+  font-weight: 600;
   letter-spacing: 0.08em;
   cursor: pointer;
   transition: background-color var(--motion-fast) var(--ease-standard),
               color var(--motion-fast) var(--ease-standard);
 }
 
-.companion__act:last-child {
+.hat__act:last-child {
   border-right: 0;
 }
 
-.companion__act:hover {
+.hat__act:hover,
+.hat__act[aria-pressed="true"] {
   background: var(--color-accent-tint);
   color: var(--color-accent);
 }
 
-/* Docked Pill */
-.companion__dock {
+/* Compact Dock Pill */
+.hat__dock {
   display: none;
   align-items: center;
   gap: 7px;
@@ -392,23 +485,451 @@
               transform var(--motion-fast) var(--ease-standard);
 }
 
-.companion__dock:hover {
+.hat__dock:hover {
   border-color: var(--color-accent);
   color: var(--color-accent);
   transform: translateY(-1px);
 }
 
-.companion__dock-sep,
-.companion__dock-state {
+.hat__dock-sep,
+.hat__dock-state {
   color: var(--color-text-muted);
 }
 
-.companion[data-state="docked"] .companion__dock {
+.hat-widget[data-state="docked"] .hat__dock {
   display: inline-flex;
 }
 
-/* Keyframes */
-@keyframes companion-pop {
+/* ================================
+   3. Floating Pensieve Chat & Map Panel (360×480)
+   ================================ */
+.hat-panel {
+  position: absolute;
+  bottom: 0;
+  right: calc(100% + 14px);
+  width: 364px;
+  height: min(492px, calc(100dvh - 56px));
+  display: flex;
+  flex-direction: column;
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-overlay);
+  overflow: hidden;
+  animation: hat-panel-in 210ms var(--ease-standard) both;
+}
+
+.hat-widget[data-side="left"] .hat-panel {
+  right: auto;
+  left: calc(100% + 14px);
+}
+
+.hat-panel[hidden] {
+  display: none;
+}
+
+.hat-panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 10px 9px 12px;
+  background: var(--color-surface-muted);
+  border-bottom: 1px solid var(--color-border);
+  flex-shrink: 0;
+}
+
+.hat-panel__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--color-text);
+}
+
+.hat-panel__tabs {
+  display: inline-flex;
+  margin-left: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--color-surface);
+}
+
+.hat-panel__tab {
+  padding: 3px 9px;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: background-color var(--motion-fast) var(--ease-standard),
+              color var(--motion-fast) var(--ease-standard);
+}
+
+.hat-panel__tab[aria-selected="true"] {
+  background: var(--color-accent);
+  color: #FAF9F6;
+}
+
+.hat-panel__view {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.hat-panel__view[hidden] {
+  display: none;
+}
+
+/* Chat Log */
+.hat-chat__log {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--color-bg);
+}
+
+.hat-msg {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  max-width: 94%;
+  animation: hat-pop 180ms var(--ease-standard) both;
+}
+
+.hat-msg--user {
+  align-self: flex-end;
+  align-items: flex-end;
+}
+
+.hat-msg--bot {
+  align-self: flex-start;
+  align-items: flex-start;
+  width: 100%;
+}
+
+.hat-msg__body {
+  padding: 8px 11px;
+  font-size: 0.82rem;
+  line-height: 1.58;
+  border-radius: var(--radius-sm);
+  word-break: break-word;
+}
+
+.hat-msg--user .hat-msg__body {
+  background: var(--color-text);
+  color: var(--color-bg);
+}
+
+.hat-msg--bot .hat-msg__body {
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border);
+  border-left: 2px solid var(--color-accent);
+}
+
+/* Structured Archive Cards inside Chat */
+.hat-cards {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.hat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  transition: border-color var(--motion-fast) var(--ease-standard),
+              transform var(--motion-fast) var(--ease-standard);
+}
+
+.hat-card:hover {
+  border-color: var(--color-accent);
+  transform: translateX(2px);
+}
+
+.hat-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  color: var(--color-text-muted);
+}
+
+.hat-card__type {
+  color: var(--color-accent);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.hat-card__title {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--color-text);
+  line-height: 1.35;
+}
+
+.hat-card__reason {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  color: var(--color-text-muted);
+}
+
+.hat-card__snippet {
+  font-size: 0.74rem;
+  line-height: 1.48;
+  color: var(--color-text-secondary);
+}
+
+.hat-card__snippet mark {
+  background: var(--color-accent-tint);
+  color: var(--color-accent);
+  font-weight: 600;
+  padding: 0 2px;
+}
+
+/* External Links List inside Chat */
+.hat-ext-links {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.hat-ext-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-size: 0.76rem;
+  transition: border-color var(--motion-fast) var(--ease-standard),
+              color var(--motion-fast) var(--ease-standard);
+}
+
+.hat-ext-link:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.hat-ext-link__note {
+  font-size: 0.68rem;
+  color: var(--color-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Suggestion Chips */
+.hat-chat__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 7px 10px;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface);
+  flex-shrink: 0;
+}
+
+.hat-chat__chips:empty {
+  display: none;
+}
+
+.hat-chip {
+  padding: 3px 8px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  color: var(--color-text-secondary);
+  font-size: 0.7rem;
+  cursor: pointer;
+  transition: border-color var(--motion-fast) var(--ease-standard),
+              color var(--motion-fast) var(--ease-standard);
+}
+
+.hat-chip:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+/* Chat Form */
+.hat-chat__form {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface);
+  flex-shrink: 0;
+}
+
+.hat-chat__prompt {
+  color: var(--color-accent);
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
+.hat-chat__input {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  font-size: 0.82rem;
+  color: var(--color-text);
+  outline: none;
+}
+
+.hat-chat__input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.hat-chat__send {
+  padding: 5px 10px;
+  border: 1px solid var(--color-text);
+  border-radius: var(--radius-sm);
+  background: var(--color-text);
+  color: var(--color-bg);
+  font-size: 0.68rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--motion-fast) var(--ease-standard),
+              border-color var(--motion-fast) var(--ease-standard);
+}
+
+.hat-chat__send:hover {
+  background: var(--color-accent);
+  border-color: var(--color-accent);
+  color: #FAF9F6;
+}
+
+/* Panel Footer */
+.hat-panel__foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 10px;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface-muted);
+  font-size: 0.62rem;
+  letter-spacing: 0.05em;
+  color: var(--color-text-muted);
+  flex-shrink: 0;
+}
+
+.hat-panel__foot-btn {
+  border: 0;
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  cursor: pointer;
+  padding: 1px 4px;
+}
+
+.hat-panel__foot-btn:hover {
+  color: var(--color-accent);
+}
+
+/* Marauder's Map View */
+.hat-map__scroll {
+  flex: 1 1 auto;
+  overflow-y: auto;
+  padding: 12px;
+  background: var(--color-bg);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.hat-map__spell {
+  padding: 7px 10px;
+  border-left: 2px solid var(--color-accent);
+  background: var(--color-surface);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--color-text-secondary);
+}
+
+.hat-map__group-title {
+  margin-bottom: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.08em;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+}
+
+.hat-map__list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hat-map__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 9px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: 0.78rem;
+  text-align: left;
+  cursor: pointer;
+  text-decoration: none;
+  transition: border-color var(--motion-fast) var(--ease-standard),
+              color var(--motion-fast) var(--ease-standard);
+}
+
+.hat-map__item:hover,
+.hat-map__item[aria-current="true"] {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.hat-map__item--sub {
+  padding-left: 20px;
+  font-size: 0.74rem;
+  color: var(--color-text-secondary);
+}
+
+.hat-map__meta {
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  color: var(--color-text-muted);
+  flex-shrink: 0;
+}
+
+/* ================================
+   4. Keyframes & Responsive
+   ================================ */
+@keyframes hat-pop {
   from {
     opacity: 0;
     transform: translateY(6px);
@@ -419,66 +940,75 @@
   }
 }
 
-@keyframes companion-caret {
+@keyframes hat-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes hat-caret {
   0%, 49% { opacity: 1; }
   50%, 100% { opacity: 0; }
 }
 
-@keyframes companion-led {
+@keyframes hat-led {
   0%, 100% { opacity: 1; }
-  50% { opacity: 0.35; }
+  50% { opacity: 0.32; }
 }
 
-@keyframes companion-scan {
+@keyframes hat-scan {
   0% { transform: translateY(0); opacity: 0; }
-  10% { opacity: 0.22; }
-  90% { opacity: 0.22; }
+  10% { opacity: 0.2; }
+  90% { opacity: 0.2; }
   100% { transform: translateY(132px); opacity: 0; }
 }
 
-@keyframes k01-breathe {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-2.5px); }
-}
-
-@keyframes k01-blink {
+@keyframes hat-blink {
   0%, 92%, 100% { transform: scaleY(1); }
-  95%, 97% { transform: scaleY(0.1); }
+  95%, 97% { transform: scaleY(0.12); }
 }
 
-@keyframes k01-hop {
-  0% { transform: translateY(0); }
-  35% { transform: translateY(-8px) rotate(-2deg); }
-  70% { transform: translateY(1px) rotate(1deg); }
-  100% { transform: translateY(0); }
-}
-
-@keyframes k01-zzz {
-  0% { opacity: 0; transform: translate(0, 4px); }
+@keyframes hat-zzz {
+  0% { opacity: 0; transform: translate(0, 5px); }
   35% { opacity: 0.9; }
-  100% { opacity: 0; transform: translate(6px, -10px); }
+  100% { opacity: 0; transform: translate(7px, -11px); }
 }
 
-/* Responsive: Compact & unobtrusive on small screens */
+/* Mobile: Full-screen drawer for panel, compact monitor */
 @media (max-width: 768px) {
-  .companion {
+  .hat-widget {
     right: 14px;
     bottom: 14px;
   }
-  .companion__monitor {
-    width: 196px;
+  .hat__monitor {
+    width: 198px;
   }
-  .companion__bubble {
-    width: min(236px, calc(100vw - 28px));
+  .hat__bubble {
+    width: min(246px, calc(100vw - 28px));
+  }
+  .hat-panel,
+  .hat-widget[data-side="left"] .hat-panel {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100dvh;
+    border: 0;
+    border-radius: 0;
+    z-index: 80;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .companion__led,
-  .companion__scanline,
-  .k01__body-float,
-  .k01__eye,
-  .k01__zzz {
+  .hat__led,
+  .hat__scanline,
+  .hat-svg__eye,
+  .hat-svg__z1,
+  .hat-svg__z2 {
     animation: none !important;
   }
 }

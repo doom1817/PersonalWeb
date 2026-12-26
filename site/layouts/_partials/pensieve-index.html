@@ -1,0 +1,86 @@
+{{- /*
+  Pensieve · 冥想盆知识索引（构建时生成，供分院帽台词引擎与本地检索对话使用）
+  返回指纹化 JSON 资源；调用方式：{{ $pensieve := partialCached "pensieve-index.html" . }}
+*/ -}}
+{{- $docs := slice -}}
+{{- $pages := (where site.RegularPages "Section" "in" (slice "projects" "journal")).ByDate.Reverse -}}
+{{- range $pages -}}
+  {{- $type := cond (eq .Section "projects") "Project" "Journal" -}}
+  {{- $tags := slice -}}
+  {{- with .Params.technologies }}{{ range . }}{{ $tags = $tags | append (string .) }}{{ end }}{{ end -}}
+  {{- with .Params.category }}{{ $tags = $tags | append (string .) }}{{ end -}}
+  {{- with .Params.projectType }}{{ $tags = $tags | append (string .) }}{{ end -}}
+  {{- $heads := slice -}}
+  {{- range .Fragments.Headings -}}
+    {{- with .Title }}{{ $heads = $heads | append (. | plainify) }}{{ end -}}
+    {{- range .Headings -}}
+      {{- with .Title }}{{ $heads = $heads | append (. | plainify) }}{{ end -}}
+      {{- range .Headings -}}
+        {{- with .Title }}{{ $heads = $heads | append (. | plainify) }}{{ end -}}
+        {{- range .Headings -}}
+          {{- with .Title }}{{ $heads = $heads | append (. | plainify) }}{{ end -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $related := slice -}}
+  {{- range .Params.relatedProjects -}}
+    {{- with site.GetPage (printf "/projects/%s" .) -}}
+      {{- $related = $related | append (dict "title" .Title "url" .RelPermalink) -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $text := .Plain | replaceRE `\s+` " " | truncate 1800 "" -}}
+  {{- $docs = $docs | append (dict
+    "type" $type
+    "title" .Title
+    "url" .RelPermalink
+    "date" (.Date.Format "2006-01-02")
+    "summary" (.RawSummary | plainify | replaceRE `\s+` " ")
+    "status" (.Params.status | default "")
+    "projectType" (.Params.projectType | default "")
+    "category" (.Params.category | default "")
+    "tags" $tags
+    "headings" $heads
+    "related" $related
+    "hatLines" (.Params.hatLines | default slice)
+    "words" .WordCount
+    "text" $text
+  ) -}}
+{{- end -}}
+{{- range (slice "/about" "/archive" "/links") -}}
+  {{- with site.GetPage . -}}
+    {{- $docs = $docs | append (dict
+      "type" "Page"
+      "title" .Title
+      "url" .RelPermalink
+      "date" ""
+      "summary" (.RawSummary | plainify | replaceRE `\s+` " ")
+      "status" ""
+      "projectType" ""
+      "category" ""
+      "tags" slice
+      "headings" slice
+      "related" slice
+      "hatLines" (.Params.hatLines | default slice)
+      "words" .WordCount
+      "text" (.Plain | replaceRE `\s+` " " | truncate 1800 "")
+    ) -}}
+  {{- end -}}
+{{- end -}}
+{{- $links := slice -}}
+{{- with index hugo.Data "external-links" -}}
+  {{- range .groups -}}
+    {{- $group := .name -}}
+    {{- range .items -}}
+      {{- if .url -}}
+        {{- $links = $links | append (dict "group" $group "label" .label "url" .url "note" (.note | default "")) -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- $payload := dict
+  "site" (dict "author" site.Params.author "now" site.Params.nowFocus "nowUpdated" site.Params.nowUpdated)
+  "docs" $docs
+  "links" $links
+-}}
+{{- return ($payload | jsonify | resources.FromString "pensieve.json" | fingerprint) -}}

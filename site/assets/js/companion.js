@@ -1,216 +1,93 @@
-var STORAGE_KEY = 'kdoom-companion-state';
-var rootEl = null;
-var bubbleEl = null;
-var textEl = null;
-var tagEl = null;
-var statusEl = null;
-var coordEl = null;
-var eyesEl = null;
-var topBtnEl = null;
+// 分院帽档案监视窗总控：整合冥想盆检索、活点地图咒语、弹簧物理动效、页面感知与打字机台词气泡
+import { loadPensieve, findDocByUrl } from './hat/pensieve.js';
+import {
+  drawNextLine,
+  resetDeckForPath,
+  getTimeGreeting,
+  getHoverLine,
+  getRoamPick,
+  getUnfoldSpell,
+  getDockSpell
+} from './hat/lines.js';
+import { createHatMotion } from './hat/motion.js';
+import { createHatPanel } from './hat/panel.js';
+import { navigateTo } from './page-transition.js';
 
-var typeTimer = null;
-var hideTimer = null;
-var moodTimer = null;
-var pokeCount = 0;
-var pokeResetTimer = null;
-var lastLineIndex = -1;
-var bottomSpokenPath = '';
-var rafPending = false;
-var pointerX = 0;
-var pointerY = 0;
+const STATE_KEY = 'kdoom-hat-state';
 
-function isReducedMotion() {
+let widgetEl = null;
+let bubbleEl = null;
+let textEl = null;
+let tagEl = null;
+let ctaWrap = null;
+let ctaBtn = null;
+let statusEl = null;
+
+let motion = null;
+let panel = null;
+
+let typeTimer = null;
+let hideTimer = null;
+let moodTimer = null;
+let idleActionTimer = null;
+let sleepTimer = null;
+let pokeResetTimer = null;
+let hoverDwellTimer = null;
+
+let pokeCount = 0;
+let lastHoverTime = 0;
+let lastFastScrollTime = 0;
+let lastWakeTalkTime = 0;
+let lastSelectionText = '';
+let bubbleHovered = false;
+let activeCtaAction = null;
+
+let rafPending = false;
+let pointerX = 0;
+let pointerY = 0;
+
+function isReduced() {
   return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 }
 
-function isDarkTheme() {
+function isDark() {
   return document.documentElement.dataset.theme === 'dark';
 }
 
-function normPath(path) {
-  var p = path || window.location.pathname || '/';
-  return p.endsWith('/') ? p : p + '/';
-}
-
-function pickRandom(list) {
-  if (!list || !list.length) return '';
-  if (list.length === 1) return list[0];
-  var idx = Math.floor(Math.random() * list.length);
-  if (idx === lastLineIndex) idx = (idx + 1) % list.length;
-  lastLineIndex = idx;
-  return list[idx];
-}
-
-function getTimeGreeting() {
-  var h = new Date().getHours();
-  if (h >= 0 && h < 6) {
-    return {
-      tag: 'NIGHT',
-      mood: 'night',
-      text: '凌晨还在翻档案？K-01 已切到夜班模式，顺手可以切暗黑纸张护眼。'
-    };
-  }
-  if (h >= 6 && h < 12) {
-    return {
-      tag: 'AM',
-      mood: 'idle',
-      text: '早安，K-01 值班中。按 Ctrl+K 或点 CMD 可随时检索全站档案。'
-    };
-  }
-  if (h >= 12 && h < 18) {
-    return {
-      tag: 'PM',
-      mood: 'idle',
-      text: '下午好，欢迎来 Kdoom 的个人档案室。点我脑袋可以换台词。'
-    };
-  }
-  return {
-    tag: 'EVE',
-    mood: 'idle',
-    text: '晚上好，K-01 在线值班。慢慢逛，所有项目和日志都归档好了。'
-  };
-}
-
-function getRouteLines(pathname) {
-  var p = normPath(pathname);
-  if (p.indexOf('/projects/reservoir-management-system/') === 0) {
-    return {
-      tag: 'ROMS',
-      mood: 'curious',
-      lines: [
-        '水库运行管理系统（ROMS）：顶部的架构图可以拖拽缩放，点节点还能直看源码行号。',
-        '7 模块 DDD + BigDecimal 防幻觉校验——水利数据容不得模型瞎编数字。',
-        '这个项目把领域规则和 Spring / ORM 硬隔离了，算法都能脱离容器纯单测。'
-      ]
-    };
-  }
-  if (p.indexOf('/projects/agent-toolkit/') === 0) {
-    return {
-      tag: 'AGENT',
-      mood: 'happy',
-      lines: [
-        '说到自动化助手，我和 AstrBot 已经是各自独立 Git 仓库的好邻居了。',
-        '安全红线牢记在心：公网绝不裸露密钥，所有网页对话走同源 Nginx 反代。'
-      ]
-    };
-  }
-  if (p.indexOf('/projects/creative-experiments/') === 0) {
-    return {
-      tag: 'LAB',
-      mood: 'curious',
-      lines: [
-        '这里是图形与微交互实验槽位，之后会陆续装进更多可玩的 Demo。',
-        '其实右下角这台 K-01 监视窗本身，也算一次瑞士红微交互小实验。'
-      ]
-    };
-  }
-  if (p === '/projects/') {
-    return {
-      tag: 'INDEX',
-      mood: 'curious',
-      lines: [
-        '试试上面的分类筛选按钮，网格重排用了浏览器原生的 View Transitions。',
-        '点进任意项目卡片，封面和标题会做跨页平滑过渡。'
-      ]
-    };
-  }
-  if (p.indexOf('/journal/') === 0) {
-    return {
-      tag: 'JOURNAL',
-      mood: 'idle',
-      lines: [
-        '这里是安静的窄栏阅读区。在日志列表点 [+] 可以不跳页直接快览摘要。',
-        '技术长文留在 CSDN 与 GitHub，这里只沉淀阶段复盘与日常思考。'
-      ]
-    };
-  }
-  if (p === '/about/') {
-    return {
-      tag: 'ABOUT',
-      mood: 'idle',
-      lines: [
-        '想知道 Kdoom 最近在忙什么？看上面的 Now 区块就行。',
-        '整站坚持纯文件、零数据库、零外部运行时依赖，随时可一键迁移。'
-      ]
-    };
-  }
-  if (p === '/archive/') {
-    return {
-      tag: 'ARCHIVE',
-      mood: 'curious',
-      lines: [
-        '全站按年归档由 Hugo 构建时自动汇总，写完新日志完全不用手动维护这里。'
-      ]
-    };
-  }
-  if (p === '/links/') {
-    return {
-      tag: 'LINKS',
-      mood: 'idle',
-      lines: [
-        '外部传送门：GitHub 看源码，CSDN 读完整技术长文，欢迎邮件交流。'
-      ]
-    };
-  }
-  if (p === '/') {
-    return {
-      tag: 'HOME',
-      mood: 'idle',
-      lines: [
-        '欢迎来到 KDOOM. 档案室。下面有精选项目、最近日志和当前状态。',
-        '试试点顶部切换暗黑模式——光圈会从按钮圆心扩散，我也会换上夜视镜。',
-        '按 / 或 Ctrl+K 打开指令台，可以全文检索或随机漫游一篇档案。'
-      ]
-    };
-  }
-  return {
-    tag: '404',
-    mood: 'alert',
-    lines: [
-      '坐标越界！这一页不在档案目录里，点 CMD 搜搜看，或者回首页吧。'
-    ]
-  };
-}
-
 function getDefaultMood() {
-  return isDarkTheme() ? 'night' : 'idle';
+  return isDark() ? 'night' : 'idle';
 }
 
 function setMood(mood, revertMs) {
-  if (!rootEl) return;
+  if (!widgetEl) return;
   if (moodTimer) {
     clearTimeout(moodTimer);
     moodTimer = null;
   }
-  var next = mood || getDefaultMood();
-  rootEl.setAttribute('data-mood', next);
+  const next = mood || getDefaultMood();
+  widgetEl.setAttribute('data-mood', next);
 
   if (statusEl) {
-    var labels = {
+    const labels = {
       idle: 'ONLINE',
-      happy: 'SYNCED',
-      curious: 'SCAN',
+      happy: 'SORTED',
+      curious: 'THINK',
       night: 'NIGHT',
+      sleep: 'DOZE',
       alert: 'ALERT'
     };
     statusEl.textContent = labels[next] || 'ONLINE';
   }
 
   if (revertMs && revertMs > 0) {
-    moodTimer = setTimeout(function () {
+    moodTimer = setTimeout(() => {
+      if (motion && motion.isSleeping()) return;
       setMood(getDefaultMood(), 0);
     }, revertMs);
   }
 }
 
-function hop() {
-  if (!rootEl || isReducedMotion()) return;
-  rootEl.classList.remove('is-bouncing');
-  void rootEl.offsetWidth;
-  rootEl.classList.add('is-bouncing');
-}
-
-function clearTimers() {
+function clearBubbleTimers() {
   if (typeTimer) {
     clearInterval(typeTimer);
     typeTimer = null;
@@ -221,295 +98,528 @@ function clearTimers() {
   }
 }
 
-export function sayCompanion(text, opts) {
-  if (!rootEl || !bubbleEl || !textEl) return;
-  if (rootEl.getAttribute('data-state') === 'docked') return;
-  var options = opts || {};
+function scheduleBubbleHide(ms) {
+  if (hideTimer) clearTimeout(hideTimer);
+  if (!ms || ms <= 0) return;
+  hideTimer = setTimeout(() => {
+    if (bubbleHovered) {
+      scheduleBubbleHide(2200);
+      return;
+    }
+    if (bubbleEl) bubbleEl.hidden = true;
+  }, ms);
+}
 
-  clearTimers();
-  if (tagEl) tagEl.textContent = options.tag || 'LOG';
-  if (options.mood) setMood(options.mood, options.revertMs || 4200);
+export function sayHat(text, opts) {
+  if (!widgetEl || !bubbleEl || !textEl) return;
+  const options = opts || {};
+  if (!options.force && widgetEl.getAttribute('data-state') === 'docked') return;
+  if (!options.force && panel && panel.isOpen()) return;
+
+  clearBubbleTimers();
+  if (tagEl) tagEl.textContent = options.tag || 'SORTING HAT';
+  if (options.mood) setMood(options.mood, options.revertMs != null ? options.revertMs : 4200);
+
+  // 可选气泡内快捷动作按钮（例如“前往阅读 →” / “搜一下 →”）
+  activeCtaAction = null;
+  if (ctaWrap && ctaBtn) {
+    if (options.cta && options.cta.label) {
+      ctaBtn.textContent = options.cta.label;
+      activeCtaAction = options.cta;
+      ctaWrap.hidden = false;
+    } else {
+      ctaWrap.hidden = true;
+    }
+  }
 
   bubbleEl.hidden = false;
-  var full = String(text || '');
+  const full = String(text || '');
 
-  if (isReducedMotion()) {
+  if (isReduced()) {
     textEl.classList.remove('is-typing');
     textEl.textContent = full;
   } else {
     textEl.textContent = '';
     textEl.classList.add('is-typing');
-    var i = 0;
-    typeTimer = setInterval(function () {
+    let i = 0;
+    typeTimer = setInterval(() => {
       i += 1;
       textEl.textContent = full.slice(0, i);
+      if (motion) motion.pulseSpeechChar(full[i - 1]);
       if (i >= full.length) {
         clearInterval(typeTimer);
         typeTimer = null;
         textEl.classList.remove('is-typing');
+        if (motion) motion.stopSpeech();
       }
-    }, 24);
+    }, 26);
   }
 
-  var hold = options.duration || 6800;
-  if (hold > 0) {
-    hideTimer = setTimeout(function () {
-      bubbleEl.hidden = true;
-    }, hold);
-  }
+  scheduleBubbleHide(options.duration != null ? options.duration : 7000);
 }
 
 function setState(state, persist) {
-  if (!rootEl) return;
-  var next = state === 'docked' ? 'docked' : 'open';
-  rootEl.setAttribute('data-state', next);
+  if (!widgetEl) return;
+  const next = state === 'docked' ? 'docked' : 'open';
+  widgetEl.setAttribute('data-state', next);
 
-  var toggleBtn = rootEl.querySelector('[data-companion-toggle]');
-  var dockBtn = rootEl.querySelector('[data-companion-dock]');
+  const toggleBtn = widgetEl.querySelector('[data-hat-toggle]');
+  const dockBtn = widgetEl.querySelector('[data-hat-dock]');
   if (toggleBtn) toggleBtn.setAttribute('aria-expanded', next === 'open' ? 'true' : 'false');
   if (dockBtn) dockBtn.setAttribute('aria-expanded', next === 'open' ? 'true' : 'false');
 
   if (next === 'docked') {
-    clearTimers();
+    if (panel) panel.close();
+    clearBubbleTimers();
     if (bubbleEl) bubbleEl.hidden = true;
+    if (motion) motion.stopSpeech();
   }
 
   if (persist) {
     try {
-      localStorage.setItem(STORAGE_KEY, next);
+      localStorage.setItem(STATE_KEY, next);
     } catch (e) {}
   }
 }
 
+// 活动心跳：重置 30 秒打瞌睡定时器；如果刚睡醒，触发惊醒弹簧动效
+function bumpActivity(silentWake) {
+  if (!widgetEl || widgetEl.getAttribute('data-state') === 'docked') return;
+
+  if (motion && motion.wakeUp()) {
+    setMood('alert', 1600);
+    const now = Date.now();
+    if (!silentWake && now - lastWakeTalkTime > 45000 && (!panel || !panel.isOpen())) {
+      lastWakeTalkTime = now;
+      sayHat('唔……我没睡着！我只是闭眼在冥想盆里整理线索。', {
+        tag: 'AWAKE',
+        mood: 'alert',
+        revertMs: 2400,
+        duration: 4600
+      });
+    }
+  }
+
+  if (sleepTimer) clearTimeout(sleepTimer);
+  sleepTimer = setTimeout(() => {
+    if (!widgetEl || widgetEl.getAttribute('data-state') === 'docked') return;
+    if (panel && panel.isOpen()) {
+      bumpActivity(true);
+      return;
+    }
+    if (motion) motion.enterSleep();
+    setMood('sleep', 0);
+  }, 30000);
+}
+
 function handlePoke() {
-  hop();
+  bumpActivity(true);
+  if (motion) motion.springHop(1.1);
   pokeCount += 1;
   if (pokeResetTimer) clearTimeout(pokeResetTimer);
-  pokeResetTimer = setTimeout(function () {
+  pokeResetTimer = setTimeout(() => {
     pokeCount = 0;
-  }, 5500);
+  }, 6000);
 
   if (pokeCount >= 4) {
     pokeCount = 0;
-    sayCompanion('别再狂戳天线啦，K-01 要进入过载警报了！', {
-      tag: 'WARN',
+    if (motion) motion.springWobble();
+    sayHat('哎呀别再戳帽尖啦！再戳我就把你分去深夜写文档学院！', {
+      tag: 'PROTEST',
       mood: 'alert',
       revertMs: 3600,
-      duration: 5000
+      duration: 5400
     });
     return;
   }
 
-  var pokeLines = [
-    '信号确认，K-01 档案监视窗运行正常。',
-    '天线校准完成——需要检索的话直接点下面的 CMD。',
-    '嘀！状态良好，继续探索这份数字档案吧。'
-  ];
-  var route = getRouteLines();
-  var pool = pokeCount === 2 ? route.lines : pokeLines;
-  sayCompanion(pickRandom(pool), {
-    tag: pokeCount === 2 ? route.tag : 'PING',
-    mood: 'happy',
-    revertMs: 2800,
-    duration: 5600
-  });
-}
-
-function speakNextLine() {
-  hop();
-  var route = getRouteLines();
-  sayCompanion(pickRandom(route.lines), {
-    tag: route.tag,
-    mood: route.mood,
+  const line = drawNextLine(window.location.pathname);
+  sayHat(line.text, {
+    tag: line.tag,
+    mood: pokeCount === 1 ? 'happy' : (line.mood || 'curious'),
+    cta: line.cta,
     revertMs: 3600,
-    duration: 6400
+    duration: 7200
   });
 }
 
-function updateEyes() {
-  rafPending = false;
-  if (!rootEl || !eyesEl || rootEl.getAttribute('data-state') === 'docked' || isReducedMotion()) return;
-
-  var rect = rootEl.getBoundingClientRect();
-  var cx = rect.left + rect.width * 0.5;
-  var cy = rect.top + rect.height * 0.45;
-  var dx = pointerX - cx;
-  var dy = pointerY - cy;
-  var dist = Math.hypot(dx, dy) || 1;
-  var maxShift = 4.2;
-  var ratio = Math.min(dist / 260, 1);
-  var tx = (dx / dist) * maxShift * ratio;
-  var ty = (dy / dist) * (maxShift * 0.65) * ratio;
-
-  eyesEl.style.transform = 'translate(' + tx.toFixed(2) + 'px, ' + ty.toFixed(2) + 'px)';
-
-  if (coordEl) {
-    var px = Math.min(99, Math.max(0, Math.round((pointerX / Math.max(window.innerWidth, 1)) * 99)));
-    var py = Math.min(99, Math.max(0, Math.round((pointerY / Math.max(window.innerHeight, 1)) * 99)));
-    coordEl.textContent = 'X:' + String(px).padStart(2, '0') + ' Y:' + String(py).padStart(2, '0');
+function handleRoam() {
+  bumpActivity(true);
+  if (panel && panel.isOpen()) panel.close();
+  if (motion) motion.springWobble();
+  const pick = getRoamPick(window.location.pathname);
+  if (!pick) {
+    sayHat('冥想盆还在加载中，稍等一秒再试试 ROAM。', { tag: 'ROAM', mood: 'curious' });
+    return;
   }
+  sayHat(pick.text, {
+    tag: pick.tag,
+    mood: pick.mood,
+    cta: pick.cta,
+    revertMs: 4200,
+    duration: 9000
+  });
 }
 
-function syncTopButton() {
-  if (!topBtnEl) return;
-  var nearTop = window.scrollY < 160;
-  topBtnEl.textContent = nearTop ? 'THEME' : 'TOP';
-  topBtnEl.dataset.mode = nearTop ? 'theme' : 'top';
+function setupPageAwareness() {
+  // 1. 悬停项目卡片 / 日志行感知（停留 420ms 后触发，4.5s 冷却）
+  document.addEventListener('pointerover', (e) => {
+    if (!widgetEl || widgetEl.getAttribute('data-state') === 'docked' || (panel && panel.isOpen())) return;
+    const card = e.target && e.target.closest ? e.target.closest('.project-card, .journal-row') : null;
+    if (!card) return;
+    const link = card.querySelector('a[href]');
+    if (!link) return;
+
+    if (hoverDwellTimer) clearTimeout(hoverDwellTimer);
+    const rect = card.getBoundingClientRect();
+    hoverDwellTimer = setTimeout(() => {
+      const now = Date.now();
+      if (now - lastHoverTime < 4500) return;
+      const doc = findDocByUrl(link.getAttribute('href'));
+      if (!doc) return;
+      lastHoverTime = now;
+      bumpActivity(true);
+      if (motion) motion.lookAtPoint(rect.left + rect.width / 2, rect.top + rect.height / 2, true);
+      const hoverInfo = getHoverLine(doc);
+      if (hoverInfo) {
+        sayHat(hoverInfo.text, {
+          tag: hoverInfo.tag,
+          mood: hoverInfo.mood,
+          cta: { label: '直接打开 →', url: doc.url },
+          revertMs: 3400,
+          duration: 6000
+        });
+      }
+    }, 420);
+  });
+
+  document.addEventListener('pointerout', (e) => {
+    const card = e.target && e.target.closest ? e.target.closest('.project-card, .journal-row') : null;
+    if (card && hoverDwellTimer) {
+      clearTimeout(hoverDwellTimer);
+      hoverDwellTimer = null;
+    }
+  });
+
+  // 2. 划选正文文字感知：主动询问是否用冥想盆搜索相关档案
+  document.addEventListener('mouseup', (e) => {
+    if (!widgetEl || widgetEl.getAttribute('data-state') === 'docked') return;
+    if (e.target && e.target.closest && e.target.closest('#kdoom-companion')) return;
+    const main = document.getElementById('main-content');
+    if (!main || !e.target || !main.contains(e.target)) return;
+
+    setTimeout(() => {
+      const sel = window.getSelection ? String(window.getSelection().toString() || '').trim() : '';
+      if (sel.length < 2 || sel.length > 36 || sel === lastSelectionText) return;
+      lastSelectionText = sel;
+      bumpActivity(true);
+      if (motion) motion.springHop(0.75);
+      const clipped = sel.length > 16 ? sel.slice(0, 15) + '…' : sel;
+      sayHat('选中了「' + clipped + '」——要我往冥想盆里帮你找相关档案吗？', {
+        tag: 'SELECT',
+        mood: 'curious',
+        cta: { label: '冥想盆搜一下 →', query: sel },
+        revertMs: 4200,
+        duration: 8500
+      });
+    }, 60);
+  });
+
+  // 3. 极速滚屏感知
+  let lastY = window.scrollY;
+  let lastT = performance.now();
+  window.addEventListener('scroll', () => {
+    bumpActivity(true);
+    const now = performance.now();
+    const dy = Math.abs(window.scrollY - lastY);
+    const dt = Math.max(16, now - lastT);
+    const speed = (dy / dt) * 1000;
+    lastY = window.scrollY;
+    lastT = now;
+
+    if (
+      speed > 3200 &&
+      dy > 260 &&
+      Date.now() - lastFastScrollTime > 26000 &&
+      widgetEl &&
+      widgetEl.getAttribute('data-state') === 'open' &&
+      (!panel || !panel.isOpen())
+    ) {
+      lastFastScrollTime = Date.now();
+      if (motion) motion.springWobble();
+      sayHat('慢点慢点，冥想盆里的羊皮纸都要被翻出火星子了！', {
+        tag: 'SPEED',
+        mood: 'alert',
+        revertMs: 2800,
+        duration: 4600
+      });
+    }
+  }, { passive: true });
 }
 
 export function notifyCompanionRoute() {
-  if (!rootEl || rootEl.getAttribute('data-state') === 'docked') return;
-  bottomSpokenPath = '';
-  syncTopButton();
-  var route = getRouteLines();
-  sayCompanion(pickRandom(route.lines), {
-    tag: route.tag,
-    mood: route.mood,
-    revertMs: 3400,
-    duration: 6200
+  if (!widgetEl) return;
+  resetDeckForPath(window.location.pathname);
+  if (panel) {
+    panel.refreshMap();
+    panel.refreshChips();
+  }
+  if (widgetEl.getAttribute('data-state') === 'docked') return;
+  if (panel && panel.isOpen()) return;
+  bumpActivity(true);
+  if (motion) motion.springHop(0.7);
+  const line = drawNextLine(window.location.pathname);
+  sayHat(line.text, {
+    tag: line.tag,
+    mood: line.mood || 'curious',
+    cta: line.cta,
+    revertMs: 3600,
+    duration: 6800
   });
 }
 
 export function initCompanion() {
-  rootEl = document.getElementById('kdoom-companion');
-  if (!rootEl) return;
+  widgetEl = document.getElementById('kdoom-companion');
+  if (!widgetEl) return;
 
-  bubbleEl = rootEl.querySelector('[data-companion-bubble]');
-  textEl = rootEl.querySelector('[data-companion-text]');
-  tagEl = rootEl.querySelector('[data-companion-tag]');
-  statusEl = rootEl.querySelector('[data-companion-status]');
-  coordEl = rootEl.querySelector('[data-companion-coord]');
-  eyesEl = rootEl.querySelector('[data-companion-eyes]');
-  topBtnEl = rootEl.querySelector('[data-companion-top]');
+  bubbleEl = widgetEl.querySelector('[data-hat-bubble]');
+  textEl = widgetEl.querySelector('[data-hat-text]');
+  tagEl = widgetEl.querySelector('[data-hat-tag]');
+  ctaWrap = widgetEl.querySelector('[data-hat-cta]');
+  ctaBtn = widgetEl.querySelector('[data-hat-cta-btn]');
+  statusEl = widgetEl.querySelector('[data-hat-status]');
 
-  var saved = null;
-  try {
-    saved = localStorage.getItem(STORAGE_KEY);
-  } catch (e) {}
-
-  var defaultDocked = window.innerWidth <= 900;
-  var initialState = saved ? saved : (defaultDocked ? 'docked' : 'open');
-  setState(initialState, false);
-  setMood(getDefaultMood(), 0);
-  syncTopButton();
-
-  // Wire controls
-  rootEl.addEventListener('click', function (e) {
-    if (e.target.closest('[data-companion-toggle]')) {
-      setState('docked', true);
-      return;
-    }
-    if (e.target.closest('[data-companion-dock]')) {
-      setState('open', true);
-      hop();
-      var route = getRouteLines();
-      sayCompanion(pickRandom(route.lines), {
-        tag: route.tag,
-        mood: 'happy',
-        revertMs: 2800,
-        duration: 6000
-      });
-      return;
-    }
-    if (e.target.closest('[data-companion-poke]')) {
-      handlePoke();
-      return;
-    }
-    if (e.target.closest('[data-companion-next]') || e.target.closest('[data-companion-text]')) {
-      speakNextLine();
-      return;
-    }
-    if (e.target.closest('[data-companion-bubble-close]')) {
-      clearTimers();
+  const pensieveUrl = widgetEl.getAttribute('data-pensieve-url');
+  motion = createHatMotion(widgetEl);
+  panel = createHatPanel(widgetEl, {
+    onActivity: () => bumpActivity(true),
+    onOpen: (tab) => {
+      clearBubbleTimers();
       if (bubbleEl) bubbleEl.hidden = true;
-      return;
-    }
-    if (e.target.closest('[data-companion-top]')) {
-      if (topBtnEl && topBtnEl.dataset.mode === 'theme') {
-        var themeBtn = document.querySelector('[data-theme-toggle]');
-        if (themeBtn) themeBtn.click();
-      } else {
-        window.scrollTo({ top: 0, behavior: isReducedMotion() ? 'auto' : 'smooth' });
-        hop();
+      setMood(tab === 'map' ? 'curious' : 'idle', 0);
+      if (statusEl) statusEl.textContent = tab === 'map' ? 'MAP' : 'PENSIEVE';
+      if (motion) motion.springHop(0.7);
+    },
+    onClose: () => {
+      setMood(getDefaultMood(), 0);
+    },
+    onThinking: () => {
+      setMood('curious', 0);
+      if (motion) motion.tipLean(-10);
+    },
+    onReply: (res) => {
+      const m = res.intent === 'miss' ? 'curious' : 'happy';
+      setMood(m, 3000);
+      if (motion) motion.springHop(0.8);
+    },
+    onSpeakChar: (ch) => {
+      if (motion) motion.pulseSpeechChar(ch);
+    },
+    onSpeakEnd: () => {
+      if (motion) motion.stopSpeech();
+    },
+    onMapJump: (title) => {
+      if (motion) motion.springHop(0.65);
+      if (window.innerWidth <= 768) {
+        sayHat('已传送至章节「' + title + '」。', { tag: 'MAP', mood: 'happy', duration: 3600 });
       }
     }
   });
 
-  // Mouse eye-tracking (desktop pointer only)
-  window.addEventListener('pointermove', function (e) {
+  // 拖拽吸附初始化
+  motion.initDrag(widgetEl.querySelector('[data-hat-drag]'), {
+    onDragStart: () => {
+      bumpActivity(true);
+      if (statusEl) statusEl.textContent = 'DRAG';
+      setMood('alert', 0);
+    },
+    onDragEnd: (side) => {
+      setMood('happy', 2200);
+      sayHat('已稳稳吸附到屏幕' + (side === 'left' ? '左侧' : '右侧') + '边缘！', {
+        tag: 'SNAP',
+        mood: 'happy',
+        revertMs: 2200,
+        duration: 3800
+      });
+    }
+  });
+
+  // 恢复展开/收起状态（移动端默认折叠）
+  let saved = null;
+  try {
+    saved = localStorage.getItem(STATE_KEY);
+  } catch (e) {}
+  const defaultDocked = window.innerWidth <= 900;
+  const initialState = saved ? saved : (defaultDocked ? 'docked' : 'open');
+  setState(initialState, false);
+  setMood(getDefaultMood(), 0);
+
+  // 鼠标悬停气泡时暂停自动隐藏
+  if (bubbleEl) {
+    bubbleEl.addEventListener('pointerenter', () => { bubbleHovered = true; });
+    bubbleEl.addEventListener('pointerleave', () => { bubbleHovered = false; });
+  }
+
+  // 主事件委托
+  widgetEl.addEventListener('click', (e) => {
+    if (e.target.closest('[data-hat-toggle]')) {
+      // 活点地图收起彩蛋：“恶作剧完毕”
+      if (panel) panel.close();
+      const spell = getDockSpell();
+      if (motion) motion.springHop(0.6);
+      sayHat(spell.text, { tag: spell.tag, mood: 'happy', duration: 900, force: true });
+      setTimeout(() => {
+        setState('docked', true);
+      }, 650);
+      return;
+    }
+
+    if (e.target.closest('[data-hat-dock]')) {
+      // 活点地图展开彩蛋：“我庄严宣誓我不怀好意”
+      setState('open', true);
+      bumpActivity(true);
+      if (motion) motion.springHop(1);
+      const spell = getUnfoldSpell();
+      sayHat(spell.text, { tag: spell.tag, mood: spell.mood, revertMs: 3000, duration: 5200 });
+      return;
+    }
+
+    if (e.target.closest('[data-hat-poke]')) {
+      handlePoke();
+      return;
+    }
+
+    if (e.target.closest('[data-hat-text]')) {
+      handlePoke();
+      return;
+    }
+
+    if (e.target.closest('[data-hat-bubble-close]')) {
+      clearBubbleTimers();
+      if (motion) motion.stopSpeech();
+      if (bubbleEl) bubbleEl.hidden = true;
+      return;
+    }
+
+    if (e.target.closest('[data-hat-cta-btn]')) {
+      const act = activeCtaAction;
+      if (!act) return;
+      clearBubbleTimers();
+      if (bubbleEl) bubbleEl.hidden = true;
+      if (act.url) {
+        navigateTo(act.url, true);
+      } else if (act.query) {
+        panel.ask(act.query);
+      }
+      return;
+    }
+
+    if (e.target.closest('[data-hat-ask]')) {
+      bumpActivity(true);
+      panel.toggle('ask');
+      return;
+    }
+
+    if (e.target.closest('[data-hat-roam]')) {
+      handleRoam();
+      return;
+    }
+
+    if (e.target.closest('[data-hat-map]')) {
+      bumpActivity(true);
+      panel.toggle('map');
+    }
+  });
+
+  // 指针跟随眼动 + 活动心跳
+  window.addEventListener('pointermove', (e) => {
     if (e.pointerType === 'touch') return;
     pointerX = e.clientX;
     pointerY = e.clientY;
+    bumpActivity(false);
     if (!rafPending) {
       rafPending = true;
-      requestAnimationFrame(updateEyes);
-    }
-  }, { passive: true });
-
-  // Scroll sync + bottom-of-page gentle note
-  window.addEventListener('scroll', function () {
-    syncTopButton();
-    if (!rootEl || rootEl.getAttribute('data-state') === 'docked') return;
-    var maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-    if (maxScroll < 500) return;
-    var p = normPath();
-    if (bottomSpokenPath !== p && window.scrollY / maxScroll > 0.94) {
-      bottomSpokenPath = p;
-      sayCompanion('已经翻到页面底部了，点 TOP 可以一键回顶。', {
-        tag: 'EOF',
-        mood: 'happy',
-        revertMs: 3200,
-        duration: 5200
+      requestAnimationFrame(() => {
+        rafPending = false;
+        if (widgetEl && widgetEl.getAttribute('data-state') === 'open') {
+          motion.lookAtPoint(pointerX, pointerY, false);
+        }
       });
     }
   }, { passive: true });
 
-  // React to theme changes (Observer on <html data-theme>)
-  var lastDark = isDarkTheme();
+  window.addEventListener('keydown', () => bumpActivity(true), { passive: true });
+
+  // 空闲小动作循环（每 ~11.5 秒东张西望或轻伸懒腰）
+  idleActionTimer = setInterval(() => {
+    if (motion && widgetEl && widgetEl.getAttribute('data-state') === 'open' && (!panel || !panel.isOpen())) {
+      motion.doIdleMicroAction();
+    }
+  }, 11500);
+
+  // 监听亮/暗主题切换
+  let lastDark = isDark();
   if (typeof MutationObserver === 'function') {
-    var obs = new MutationObserver(function () {
-      var nowDark = isDarkTheme();
+    const obs = new MutationObserver(() => {
+      const nowDark = isDark();
       if (nowDark === lastDark) return;
       lastDark = nowDark;
-      hop();
+      bumpActivity(true);
+      if (motion) motion.springHop(0.85);
       if (nowDark) {
-        sayCompanion('已切入暗夜纸张色，K-01 夜视护目镜就绪。', {
+        sayHat('暗夜纸张色已开启，天文塔观测视野就绪。', {
           tag: 'DARK',
           mood: 'night',
           revertMs: 0,
-          duration: 5400
+          duration: 5000
         });
       } else {
-        sayCompanion('恢复暖纸白底，回到经典瑞士红档案视野。', {
+        sayHat('恢复暖纸白底，回到瑞士档案室的日光视野。', {
           tag: 'LIGHT',
           mood: 'happy',
           revertMs: 2800,
-          duration: 5200
+          duration: 4800
         });
       }
     });
     obs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
   }
 
-  // Expose lightweight hook for future AstrBot / drawer extension
-  window.KDOOM_COMPANION = {
-    say: sayCompanion,
-    open: function () { setState('open', true); },
-    dock: function () { setState('docked', true); },
-    setMood: setMood
-  };
+  setupPageAwareness();
 
-  // Delayed initial greeting (after intro finishes)
-  if (initialState === 'open') {
-    setTimeout(function () {
-      if (rootEl.getAttribute('data-state') !== 'open') return;
-      var g = getTimeGreeting();
-      sayCompanion(g.text, {
-        tag: g.tag,
-        mood: isDarkTheme() ? 'night' : g.mood,
-        revertMs: isDarkTheme() ? 0 : 4000,
-        duration: 6800
-      });
-    }, 1400);
-  }
+  // 暴露公共接口（方便后续无缝挂载 AstrBot /api/hat-chat）
+  const api = {
+    say: sayHat,
+    ask: (q) => {
+      if (widgetEl.getAttribute('data-state') === 'docked') setState('open', true);
+      panel.ask(q);
+    },
+    openPanel: (tab) => {
+      if (widgetEl.getAttribute('data-state') === 'docked') setState('open', true);
+      panel.open(tab);
+    },
+    closePanel: () => panel.close(),
+    setMood,
+    setRemoteEndpoint: (url) => panel.setRemoteEndpoint(url)
+  };
+  window.KDOOM_HAT = api;
+  window.KDOOM_COMPANION = api;
+
+  // 预加载冥想盆索引，并在开场动画结束后送出首句问候
+  loadPensieve(pensieveUrl).then(() => {
+    resetDeckForPath(window.location.pathname);
+    if (initialState === 'open') {
+      bumpActivity(true);
+      setTimeout(() => {
+        if (widgetEl.getAttribute('data-state') !== 'open' || panel.isOpen()) return;
+        const g = getTimeGreeting();
+        sayHat(g.text, {
+          tag: g.tag,
+          mood: isDark() ? 'night' : g.mood,
+          revertMs: isDark() ? 0 : 4200,
+          duration: 7200
+        });
+      }, 1500);
+    }
+  });
 }

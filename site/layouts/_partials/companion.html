@@ -1,125 +1,234 @@
-<aside class="companion" id="kdoom-companion" data-companion data-state="open" data-mood="idle" aria-label="档案监视窗与互动小搭档">
-  <div class="companion__bubble" data-companion-bubble role="status" aria-live="polite" hidden>
-    <div class="companion__bubble-meta t-mono">
-      <span class="companion__bubble-tag" data-companion-tag>LOG</span>
-      <button type="button" class="companion__bubble-close" data-companion-bubble-close aria-label="关闭台词气泡">×</button>
+{{- $pensieve := partialCached "pensieve-index.html" . -}}
+<aside
+  class="hat-widget"
+  id="kdoom-companion"
+  data-hat
+  data-state="open"
+  data-mood="idle"
+  data-side="right"
+  data-panel="closed"
+  data-pensieve-url="{{ $pensieve.RelPermalink }}"
+  aria-label="分院帽档案监视窗与冥想盆对话面板"
+>
+  <!-- Floating Pensieve Chat & Marauder's Map Panel (360×480 desktop / fullscreen mobile drawer) -->
+  <section
+    class="hat-panel"
+    data-hat-panel
+    role="dialog"
+    aria-label="冥想盆对话与活点地图"
+    aria-modal="false"
+    hidden
+  >
+    <header class="hat-panel__head">
+      <div class="hat-panel__brand t-mono">
+        <span class="hat__led" aria-hidden="true"></span>
+        <span>冥想盆 · PENSIEVE</span>
+      </div>
+      <div class="hat-panel__tabs t-mono" role="tablist" aria-label="面板视图切换">
+        <button type="button" class="hat-panel__tab" role="tab" data-hat-tab="ask" aria-selected="true">ASK</button>
+        <button type="button" class="hat-panel__tab" role="tab" data-hat-tab="map" aria-selected="false">MAP</button>
+      </div>
+      <button type="button" class="hat__icon-btn" data-hat-panel-close aria-label="关闭冥想盆面板" title="关闭 (Esc)">×</button>
+    </header>
+
+    <!-- Tab 1: Pensieve Chat Retrieval -->
+    <div class="hat-panel__view" data-hat-view="ask" role="tabpanel">
+      <div class="hat-chat__log" data-hat-log aria-live="polite"></div>
+      <div class="hat-chat__chips" data-hat-chips></div>
+      <form class="hat-chat__form" data-hat-form autocomplete="off">
+        <span class="hat-chat__prompt t-mono" aria-hidden="true">&gt;</span>
+        <input
+          type="text"
+          class="hat-chat__input"
+          data-hat-input
+          placeholder="问分院帽：DDD、C#、最近写了什么…"
+          aria-label="向冥想盆提问"
+          maxlength="160"
+        >
+        <button type="submit" class="hat-chat__send t-mono">发送</button>
+      </form>
+      <div class="hat-panel__foot t-mono">
+        <span data-hat-engine-badge>LOCAL PENSIEVE · 零幻觉直链</span>
+        <button type="button" class="hat-panel__foot-btn" data-hat-clear>清空</button>
+      </div>
     </div>
-    <p class="companion__bubble-text" data-companion-text></p>
+
+    <!-- Tab 2: Marauder's Map (Current Page TOC + Site Archive Directory) -->
+    <div class="hat-panel__view" data-hat-view="map" role="tabpanel" hidden>
+      <div class="hat-map__scroll" data-hat-map-body></div>
+      <div class="hat-panel__foot t-mono">
+        <span>MARAUDER'S MAP · 活点地图</span>
+        <button type="button" class="hat-panel__foot-btn" data-cmdk-open>CTRL+K</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Floating Typewriter Dialogue Bubble -->
+  <div class="hat__bubble" data-hat-bubble role="status" aria-live="polite" hidden>
+    <div class="hat__bubble-meta t-mono">
+      <span class="hat__bubble-tag" data-hat-tag>SORTING HAT</span>
+      <button type="button" class="hat__bubble-close" data-hat-bubble-close aria-label="关闭台词气泡">×</button>
+    </div>
+    <p class="hat__bubble-text" data-hat-text></p>
+    <div class="hat__bubble-cta" data-hat-cta hidden>
+      <button type="button" class="hat__cta-btn t-mono" data-hat-cta-btn></button>
+    </div>
   </div>
 
-  <div class="companion__monitor" data-companion-monitor>
-    <header class="companion__bar">
-      <span class="companion__id t-mono">
-        <span class="companion__led" aria-hidden="true"></span>
-        <span>UNIT K-01</span>
+  <!-- Archive Monitor Window -->
+  <div class="hat__monitor" data-hat-monitor>
+    <header class="hat__bar" data-hat-drag title="按住拖动到屏幕左侧或右侧吸附">
+      <span class="hat__id t-mono">
+        <span class="hat__led" aria-hidden="true"></span>
+        <span>SORTING HAT</span>
       </span>
-      <span class="companion__status t-mono" data-companion-status>ONLINE</span>
+      <span class="hat__status t-mono" data-hat-status>ONLINE</span>
       <button
         type="button"
-        class="companion__icon-btn"
-        data-companion-toggle
-        aria-label="收起档案监视窗"
+        class="hat__icon-btn"
+        data-hat-toggle
+        aria-label="收起分院帽监视窗（恶作剧完毕）"
         aria-expanded="true"
-        title="收起监视窗"
+        title="恶作剧完毕（收起）"
       >−</button>
     </header>
 
     <button
       type="button"
-      class="companion__stage"
-      data-companion-poke
-      aria-label="与 K-01 互动并切换台词"
-      title="点我互动 / 换一句台词"
+      class="hat__stage"
+      data-hat-poke
+      aria-label="轻戳分院帽互动或听下一句档案趣闻"
+      title="点我互动 / 换一句冥想盆趣闻"
     >
-      <span class="companion__telemetry t-mono" data-companion-coord aria-hidden="true">X:00 Y:00</span>
-      <span class="companion__scanline" aria-hidden="true"></span>
+      <span class="hat__telemetry t-mono" data-hat-coord aria-hidden="true">PENSIEVE</span>
+      <span class="hat__scanline" aria-hidden="true"></span>
 
-      <svg class="companion__svg" viewBox="0 0 180 124" width="180" height="124" aria-hidden="true">
-        <g class="k01__body-float">
-          <!-- Antenna with Swiss Red beacon -->
-          <g class="k01__antenna">
-            <line x1="90" y1="28" x2="90" y2="14" stroke="var(--k01-stroke)" stroke-width="2" stroke-linecap="square"/>
-            <rect class="k01__beacon" x="85" y="7" width="10" height="10" fill="var(--color-accent)"/>
+      <!-- Geometric Swiss-Red Sorting Hat SVG (Articulated for anime.js spring physics & lip-sync) -->
+      <svg class="hat__svg" viewBox="0 0 180 132" width="180" height="132" aria-hidden="true">
+        <!-- Subtle architectural floor shadow -->
+        <ellipse class="hat-svg__shadow" cx="90" cy="123" rx="64" ry="4.5" fill="var(--color-border-strong)" opacity="0.45"/>
+
+        <g class="hat-svg__root" data-hat-svg-root>
+          <!-- Folded Pointed Crown Tip (independent articulation) -->
+          <g class="hat-svg__tip" data-hat-svg-tip>
+            <!-- Back bent flap -->
+            <path d="M84 36 L106 10 L134 26 L112 40 Z" fill="var(--hat-body-shade)" stroke="var(--hat-stroke)" stroke-width="2" stroke-linejoin="miter"/>
+            <!-- Tip highlight facet -->
+            <path d="M106 10 L134 26 L123 19 Z" fill="var(--hat-highlight)"/>
+            <!-- Tiny Swiss Red diamond charm at tip -->
+            <rect x="131" y="23" width="6" height="6" transform="rotate(45 134 26)" fill="var(--color-accent)"/>
           </g>
 
-          <!-- Left & Right Geometric Ear Wings -->
-          <path class="k01__ear k01__ear--l" d="M46 44 L36 32 L54 34 Z" fill="var(--k01-shell)" stroke="var(--k01-stroke)" stroke-width="2" stroke-linejoin="miter"/>
-          <path class="k01__ear k01__ear--r" d="M134 44 L144 32 L126 34 Z" fill="var(--k01-shell)" stroke="var(--k01-stroke)" stroke-width="2" stroke-linejoin="miter"/>
-
-          <!-- Shoulders / Archive Desk Base -->
-          <path d="M54 124 L60 98 L120 98 L126 124 Z" fill="var(--k01-shell)" stroke="var(--k01-stroke)" stroke-width="2"/>
-          <rect x="74" y="106" width="32" height="4" fill="var(--color-accent)"/>
-          <line x1="66" y1="115" x2="114" y2="115" stroke="var(--color-border-strong)" stroke-width="1.5"/>
-
-          <!-- Head Chassis (Swiss Architectural Block) -->
-          <rect x="44" y="28" width="92" height="68" rx="3" fill="var(--k01-shell)" stroke="var(--k01-stroke)" stroke-width="2"/>
-          <!-- Side bolt marks -->
-          <rect x="38" y="54" width="6" height="16" fill="var(--k01-stroke)"/>
-          <rect x="136" y="54" width="6" height="16" fill="var(--k01-stroke)"/>
-
-          <!-- Visor Screen -->
-          <rect class="k01__visor" x="54" y="39" width="72" height="44" rx="2" fill="var(--k01-visor)" stroke="var(--k01-stroke)" stroke-width="1"/>
-          <!-- Subtle Swiss corner index inside visor -->
-          <rect x="57" y="42" width="4" height="4" fill="var(--color-accent)"/>
-
-          <!-- Eyes Group (moves with mouse) -->
-          <g class="k01__eyes" data-companion-eyes>
-            <!-- Idle / Curious Eyes -->
-            <g class="k01__face k01__face--idle">
-              <rect class="k01__eye" x="68" y="53" width="11" height="14" rx="1" fill="var(--k01-eye)"/>
-              <rect class="k01__eye" x="101" y="53" width="11" height="14" rx="1" fill="var(--k01-eye)"/>
-              <rect class="k01__pupil" x="72" y="57" width="4" height="5" fill="var(--color-accent)"/>
-              <rect class="k01__pupil" x="105" y="57" width="4" height="5" fill="var(--color-accent)"/>
+          <!-- Main Geometric Crown Body -->
+          <g class="hat-svg__crown">
+            <!-- Base silhouette -->
+            <path d="M46 94 L62 42 L86 24 L112 38 L122 66 L134 94 Z" fill="var(--hat-body)" stroke="var(--hat-stroke)" stroke-width="2" stroke-linejoin="miter"/>
+            <!-- Right shadow facet (editorial poster geometry) -->
+            <path d="M86 24 L112 38 L122 66 L134 94 L106 94 L98 54 Z" fill="var(--hat-body-shade)"/>
+            <!-- Architectural crease lines -->
+            <path d="M62 42 L94 46 L112 38" fill="none" stroke="var(--hat-stroke)" stroke-width="1.6"/>
+            <path d="M56 64 L82 60" fill="none" stroke="var(--hat-stroke)" stroke-width="1.4" opacity="0.65"/>
+            <path d="M102 58 L123 66" fill="none" stroke="var(--hat-stroke)" stroke-width="1.4" opacity="0.65"/>
+            <!-- Swiss Red stitched patch (homage to Sorting Hat patches, Swiss geometric style) -->
+            <g transform="rotate(-8 68 48)">
+              <rect x="62" y="42" width="13" height="9" fill="var(--color-accent)"/>
+              <line x1="65" y1="45" x2="72" y2="45" stroke="var(--hat-eye)" stroke-width="1"/>
             </g>
+            <!-- Swiss Red Crest Band just above brim -->
+            <path d="M47 91 L133 91 L135 97 L45 97 Z" fill="var(--color-accent)" stroke="var(--hat-stroke)" stroke-width="1.5"/>
+          </g>
 
-            <!-- Happy Eyes (^ ^) -->
-            <g class="k01__face k01__face--happy">
-              <path d="M66 63 L73.5 54 L81 63" fill="none" stroke="var(--k01-eye)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter"/>
-              <path d="M99 63 L106.5 54 L114 63" fill="none" stroke="var(--k01-eye)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter"/>
-              <rect x="85" y="69" width="10" height="2.5" fill="var(--color-accent)"/>
-            </g>
+          <!-- Furrowed Brow Folds & Expressive Eye Sockets -->
+          <g class="hat-svg__face">
+            <!-- Recessed dark eye fold sockets -->
+            <path d="M60 66 L83 69 L81 80 L59 78 Z" fill="var(--hat-visor)"/>
+            <path d="M120 66 L97 69 L99 80 L121 78 Z" fill="var(--hat-visor)"/>
 
-            <!-- Night Visor Mode (dark theme) -->
-            <g class="k01__face k01__face--night">
-              <rect x="64" y="57" width="19" height="5" fill="var(--color-accent)"/>
-              <rect x="97" y="57" width="19" height="5" fill="var(--color-accent)"/>
-              <line x1="83" y1="59.5" x2="97" y2="59.5" stroke="var(--k01-eye)" stroke-width="1.5" stroke-dasharray="2 2"/>
-            </g>
+            <!-- Brow Creases (animate per mood) -->
+            <line class="hat-svg__brow hat-svg__brow--l" data-hat-brow-l x1="58" y1="63" x2="84" y2="67" stroke="var(--hat-stroke)" stroke-width="2.4" stroke-linecap="square"/>
+            <line class="hat-svg__brow hat-svg__brow--r" data-hat-brow-r x1="122" y1="63" x2="96" y2="67" stroke="var(--hat-stroke)" stroke-width="2.4" stroke-linecap="square"/>
 
-            <!-- Alert / Over-poked (> <) -->
-            <g class="k01__face k01__face--alert">
-              <path d="M67 54 L78 60 L67 66" fill="none" stroke="var(--color-accent)" stroke-width="3" stroke-linecap="square"/>
-              <path d="M113 54 L102 60 L113 66" fill="none" stroke="var(--color-accent)" stroke-width="3" stroke-linecap="square"/>
-              <rect x="86" y="69" width="8" height="3" fill="var(--k01-eye)"/>
+            <!-- Eyes Group (moves smoothly with pointer) -->
+            <g class="hat-svg__eyes" data-hat-eyes>
+              <!-- Idle / Curious / Thinking Eyes -->
+              <g class="hat-svg__mood hat-svg__mood--idle">
+                <rect class="hat-svg__eye" x="67" y="70" width="9" height="8" rx="1" fill="var(--hat-eye)"/>
+                <rect class="hat-svg__eye" x="104" y="70" width="9" height="8" rx="1" fill="var(--hat-eye)"/>
+                <rect class="hat-svg__pupil" x="70" y="72" width="3.5" height="4" fill="var(--color-accent)"/>
+                <rect class="hat-svg__pupil" x="107" y="72" width="3.5" height="4" fill="var(--color-accent)"/>
+              </g>
+
+              <!-- Happy (^ ^) -->
+              <g class="hat-svg__mood hat-svg__mood--happy">
+                <path d="M65 76 L71.5 70 L78 76" fill="none" stroke="var(--hat-eye)" stroke-width="2.4" stroke-linecap="square"/>
+                <path d="M102 76 L108.5 70 L115 76" fill="none" stroke="var(--hat-eye)" stroke-width="2.4" stroke-linecap="square"/>
+              </g>
+
+              <!-- Sleep (— —) -->
+              <g class="hat-svg__mood hat-svg__mood--sleep">
+                <line x1="64" y1="74" x2="78" y2="74" stroke="var(--hat-eye)" stroke-width="2" stroke-linecap="square"/>
+                <line x1="102" y1="74" x2="116" y2="74" stroke="var(--hat-eye)" stroke-width="2" stroke-linecap="square"/>
+              </g>
+
+              <!-- Night / Dark Theme Observatory Eyes -->
+              <g class="hat-svg__mood hat-svg__mood--night">
+                <rect class="hat-svg__eye" x="65" y="71" width="13" height="5" fill="var(--color-accent)"/>
+                <rect class="hat-svg__eye" x="102" y="71" width="13" height="5" fill="var(--color-accent)"/>
+                <rect x="70" y="72" width="3" height="3" fill="var(--hat-eye)"/>
+                <rect x="107" y="72" width="3" height="3" fill="var(--hat-eye)"/>
+              </g>
+
+              <!-- Alert / Startled (> <) -->
+              <g class="hat-svg__mood hat-svg__mood--alert">
+                <path d="M65 70 L75 74 L65 78" fill="none" stroke="var(--color-accent)" stroke-width="2.4" stroke-linecap="square"/>
+                <path d="M115 70 L105 74 L115 78" fill="none" stroke="var(--color-accent)" stroke-width="2.4" stroke-linecap="square"/>
+              </g>
             </g>
           </g>
 
-          <!-- Night Floating Z glyph -->
-          <text class="k01__zzz" x="142" y="28" fill="var(--color-accent)" font-family="var(--font-mono)" font-size="11" font-weight="700">Z</text>
+          <!-- Talking Brim-Rip Mouth + Wide Sweeping Wizard Brim -->
+          <g class="hat-svg__mouth">
+            <!-- Mouth interior cavity (expands vertically while speaking) -->
+            <path class="hat-svg__jaw-inner" data-hat-mouth-cavity d="M56 96 Q90 96 124 96 Q90 96 56 96 Z" fill="var(--hat-visor)"/>
+            <rect class="hat-svg__tongue" data-hat-mouth-accent x="82" y="96" width="16" height="0" fill="var(--color-accent)" opacity="0.85"/>
+            <!-- Upper crease lip -->
+            <path class="hat-svg__lip-top" data-hat-lip-top d="M54 95 Q90 90 126 95" fill="none" stroke="var(--hat-stroke)" stroke-width="2.2" stroke-linecap="square"/>
+          </g>
+
+          <!-- Sweeping Geometric Brim (lower jaw drops slightly when speaking!) -->
+          <g class="hat-svg__brim" data-hat-brim>
+            <path d="M16 108 Q90 92 164 108 Q90 124 16 108 Z" fill="var(--hat-body)" stroke="var(--hat-stroke)" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M24 108 Q90 97 156 108" fill="none" stroke="var(--hat-stroke)" stroke-width="1.2" opacity="0.5"/>
+          </g>
+
+          <!-- Floating Sleep Z glyphs -->
+          <g class="hat-svg__zzz" aria-hidden="true">
+            <text class="hat-svg__z1" x="136" y="44" fill="var(--color-accent)" font-family="var(--font-mono)" font-size="11" font-weight="700">Z</text>
+            <text class="hat-svg__z2" x="148" y="32" fill="var(--color-text-muted)" font-family="var(--font-mono)" font-size="9" font-weight="700">z</text>
+          </g>
         </g>
-
-        <!-- Desk baseline inside monitor -->
-        <line x1="12" y1="123" x2="168" y2="123" stroke="var(--color-border-strong)" stroke-width="1"/>
       </svg>
     </button>
 
-    <div class="companion__actions t-mono">
-      <button type="button" class="companion__act" data-companion-next>NEXT</button>
-      <button type="button" class="companion__act" data-cmdk-open>CMD</button>
-      <button type="button" class="companion__act" data-companion-top>TOP</button>
+    <div class="hat__actions t-mono">
+      <button type="button" class="hat__act" data-hat-ask>ASK</button>
+      <button type="button" class="hat__act" data-hat-roam>ROAM</button>
+      <button type="button" class="hat__act" data-hat-map>MAP</button>
     </div>
   </div>
 
+  <!-- Marauder's Map Compact Dock Pill -->
   <button
     type="button"
-    class="companion__dock t-mono"
-    data-companion-dock
-    aria-label="展开档案监视窗"
+    class="hat__dock t-mono"
+    data-hat-dock
+    aria-label="展开分院帽（我庄严宣誓我不怀好意）"
     aria-expanded="false"
+    title="点击展开分院帽"
   >
-    <span class="companion__led" aria-hidden="true"></span>
-    <span>K-01</span>
-    <span class="companion__dock-sep" aria-hidden="true">/</span>
-    <span class="companion__dock-state">MONITOR</span>
+    <span class="hat__led" aria-hidden="true"></span>
+    <span>SORTING HAT</span>
+    <span class="hat__dock-sep" aria-hidden="true">/</span>
+    <span class="hat__dock-state">冥想盆</span>
   </button>
 </aside>
