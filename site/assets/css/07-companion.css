@@ -1,0 +1,484 @@
+/* 07 · Swiss Companion — Archive Monitor Window & Typewriter Dialogue Bubble */
+
+:root {
+  --k01-shell: #FAF9F6;
+  --k01-stroke: #20211E;
+  --k01-visor: #1C1D1A;
+  --k01-eye: #FAF9F6;
+}
+
+[data-theme="dark"] {
+  --k01-shell: #2A2B27;
+  --k01-stroke: #E6E5DD;
+  --k01-visor: #10110F;
+  --k01-eye: #F4F3EE;
+}
+
+.intro-active .companion {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.companion {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 55;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.companion > * {
+  pointer-events: auto;
+}
+
+/* Dialogue Bubble */
+.companion__bubble {
+  position: relative;
+  width: 248px;
+  padding: 10px 12px 11px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border-strong);
+  border-left: 2px solid var(--color-accent);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-overlay);
+  transform-origin: bottom right;
+  animation: companion-pop 200ms var(--ease-standard) both;
+}
+
+.companion__bubble[hidden] {
+  display: none;
+}
+
+.companion__bubble::after {
+  content: "";
+  position: absolute;
+  right: 22px;
+  bottom: -6px;
+  width: 10px;
+  height: 10px;
+  background: var(--color-surface);
+  border-right: 1px solid var(--color-border-strong);
+  border-bottom: 1px solid var(--color-border-strong);
+  transform: rotate(45deg);
+}
+
+.companion__bubble-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 5px;
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  color: var(--color-text-muted);
+}
+
+.companion__bubble-tag {
+  color: var(--color-accent);
+  font-weight: 700;
+}
+
+.companion__bubble-close {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.9rem;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: color var(--motion-fast) var(--ease-standard);
+}
+
+.companion__bubble-close:hover {
+  color: var(--color-accent);
+}
+
+.companion__bubble-text {
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  color: var(--color-text);
+  word-break: break-word;
+  cursor: pointer;
+}
+
+.companion__bubble-text.is-typing::after {
+  content: "▊";
+  margin-left: 2px;
+  color: var(--color-accent);
+  font-family: var(--font-mono);
+  font-size: 0.72em;
+  animation: companion-caret 720ms steps(2, end) infinite;
+}
+
+/* Archive Monitor Window */
+.companion__monitor {
+  width: 220px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-overlay);
+  overflow: hidden;
+  transition: transform var(--motion-base) var(--ease-standard),
+              opacity var(--motion-base) var(--ease-standard),
+              border-color var(--motion-fast) var(--ease-standard);
+}
+
+.companion__monitor:hover {
+  border-color: var(--color-text);
+}
+
+.companion[data-state="docked"] .companion__monitor {
+  display: none;
+}
+
+.companion__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 8px 6px 10px;
+  background: var(--color-surface-muted);
+  border-bottom: 1px solid var(--color-border);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+}
+
+.companion__id {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  color: var(--color-text);
+}
+
+.companion__led {
+  width: 7px;
+  height: 7px;
+  background: var(--color-accent);
+  display: inline-block;
+  flex-shrink: 0;
+  animation: companion-led 2.8s ease-in-out infinite;
+}
+
+.companion__status {
+  margin-left: auto;
+  font-size: 0.64rem;
+  color: var(--color-text-muted);
+}
+
+.companion__icon-btn {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: border-color var(--motion-fast) var(--ease-standard),
+              color var(--motion-fast) var(--ease-standard);
+}
+
+.companion__icon-btn:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+/* Monitor Stage (Architectural Grid Viewport) */
+.companion__stage {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 128px;
+  padding: 4px 10px 0;
+  border: 0;
+  background-color: var(--color-bg);
+  background-image:
+    linear-gradient(to right, var(--color-border) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--color-border) 1px, transparent 1px);
+  background-size: 22px 22px;
+  background-position: -1px -1px;
+  cursor: pointer;
+  overflow: hidden;
+  text-align: left;
+}
+
+.companion__stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 60%, transparent 45%, var(--color-bg) 100%);
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.companion__telemetry {
+  position: absolute;
+  top: 6px;
+  right: 8px;
+  z-index: 2;
+  font-size: 0.62rem;
+  color: var(--color-text-muted);
+  pointer-events: none;
+}
+
+.companion__scanline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 1px;
+  background: var(--color-accent);
+  opacity: 0.22;
+  pointer-events: none;
+  animation: companion-scan 6s linear infinite;
+}
+
+.companion__svg {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 124px;
+  margin-inline: auto;
+  overflow: visible;
+}
+
+/* Character SVG Mechanics */
+.k01__body-float {
+  animation: k01-breathe 3.6s ease-in-out infinite;
+  transform-origin: 90px 108px;
+}
+
+.k01__antenna {
+  transform-origin: 90px 28px;
+  transition: transform 240ms var(--ease-standard);
+}
+
+.companion__stage:hover .k01__antenna {
+  transform: rotate(-7deg);
+}
+
+.k01__ear {
+  transition: transform 220ms var(--ease-standard);
+}
+
+.k01__ear--l {
+  transform-origin: 48px 39px;
+}
+
+.k01__ear--r {
+  transform-origin: 132px 39px;
+}
+
+.companion__stage:hover .k01__ear--l {
+  transform: rotate(-8deg);
+}
+
+.companion__stage:hover .k01__ear--r {
+  transform: rotate(8deg);
+}
+
+.k01__eyes {
+  transition: transform 110ms linear;
+}
+
+.k01__eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: k01-blink 5.4s ease-in-out infinite;
+}
+
+.k01__face {
+  display: none;
+}
+
+.companion[data-mood="idle"] .k01__face--idle,
+.companion[data-mood="curious"] .k01__face--idle {
+  display: inline;
+}
+
+.companion[data-mood="happy"] .k01__face--happy {
+  display: inline;
+}
+
+.companion[data-mood="night"] .k01__face--night {
+  display: inline;
+}
+
+.companion[data-mood="alert"] .k01__face--alert {
+  display: inline;
+}
+
+.companion[data-mood="curious"] .k01__body-float {
+  transform: rotate(-2.5deg);
+}
+
+.companion.is-bouncing .k01__body-float {
+  animation: k01-hop 360ms var(--ease-standard);
+}
+
+.k01__zzz {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.companion[data-mood="night"] .k01__zzz {
+  animation: k01-zzz 2.6s ease-in-out infinite;
+}
+
+/* Action Strip */
+.companion__actions {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.companion__act {
+  height: 28px;
+  border: 0;
+  border-right: 1px solid var(--color-border);
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: 0.66rem;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: background-color var(--motion-fast) var(--ease-standard),
+              color var(--motion-fast) var(--ease-standard);
+}
+
+.companion__act:last-child {
+  border-right: 0;
+}
+
+.companion__act:hover {
+  background: var(--color-accent-tint);
+  color: var(--color-accent);
+}
+
+/* Docked Pill */
+.companion__dock {
+  display: none;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding-inline: 12px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-overlay);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: border-color var(--motion-fast) var(--ease-standard),
+              color var(--motion-fast) var(--ease-standard),
+              transform var(--motion-fast) var(--ease-standard);
+}
+
+.companion__dock:hover {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+  transform: translateY(-1px);
+}
+
+.companion__dock-sep,
+.companion__dock-state {
+  color: var(--color-text-muted);
+}
+
+.companion[data-state="docked"] .companion__dock {
+  display: inline-flex;
+}
+
+/* Keyframes */
+@keyframes companion-pop {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes companion-caret {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+@keyframes companion-led {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+@keyframes companion-scan {
+  0% { transform: translateY(0); opacity: 0; }
+  10% { opacity: 0.22; }
+  90% { opacity: 0.22; }
+  100% { transform: translateY(132px); opacity: 0; }
+}
+
+@keyframes k01-breathe {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2.5px); }
+}
+
+@keyframes k01-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95%, 97% { transform: scaleY(0.1); }
+}
+
+@keyframes k01-hop {
+  0% { transform: translateY(0); }
+  35% { transform: translateY(-8px) rotate(-2deg); }
+  70% { transform: translateY(1px) rotate(1deg); }
+  100% { transform: translateY(0); }
+}
+
+@keyframes k01-zzz {
+  0% { opacity: 0; transform: translate(0, 4px); }
+  35% { opacity: 0.9; }
+  100% { opacity: 0; transform: translate(6px, -10px); }
+}
+
+/* Responsive: Compact & unobtrusive on small screens */
+@media (max-width: 768px) {
+  .companion {
+    right: 14px;
+    bottom: 14px;
+  }
+  .companion__monitor {
+    width: 196px;
+  }
+  .companion__bubble {
+    width: min(236px, calc(100vw - 28px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .companion__led,
+  .companion__scanline,
+  .k01__body-float,
+  .k01__eye,
+  .k01__zzz {
+    animation: none !important;
+  }
+}

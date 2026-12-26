@@ -1,0 +1,125 @@
+<aside class="companion" id="kdoom-companion" data-companion data-state="open" data-mood="idle" aria-label="档案监视窗与互动小搭档">
+  <div class="companion__bubble" data-companion-bubble role="status" aria-live="polite" hidden>
+    <div class="companion__bubble-meta t-mono">
+      <span class="companion__bubble-tag" data-companion-tag>LOG</span>
+      <button type="button" class="companion__bubble-close" data-companion-bubble-close aria-label="关闭台词气泡">×</button>
+    </div>
+    <p class="companion__bubble-text" data-companion-text></p>
+  </div>
+
+  <div class="companion__monitor" data-companion-monitor>
+    <header class="companion__bar">
+      <span class="companion__id t-mono">
+        <span class="companion__led" aria-hidden="true"></span>
+        <span>UNIT K-01</span>
+      </span>
+      <span class="companion__status t-mono" data-companion-status>ONLINE</span>
+      <button
+        type="button"
+        class="companion__icon-btn"
+        data-companion-toggle
+        aria-label="收起档案监视窗"
+        aria-expanded="true"
+        title="收起监视窗"
+      >−</button>
+    </header>
+
+    <button
+      type="button"
+      class="companion__stage"
+      data-companion-poke
+      aria-label="与 K-01 互动并切换台词"
+      title="点我互动 / 换一句台词"
+    >
+      <span class="companion__telemetry t-mono" data-companion-coord aria-hidden="true">X:00 Y:00</span>
+      <span class="companion__scanline" aria-hidden="true"></span>
+
+      <svg class="companion__svg" viewBox="0 0 180 124" width="180" height="124" aria-hidden="true">
+        <g class="k01__body-float">
+          <!-- Antenna with Swiss Red beacon -->
+          <g class="k01__antenna">
+            <line x1="90" y1="28" x2="90" y2="14" stroke="var(--k01-stroke)" stroke-width="2" stroke-linecap="square"/>
+            <rect class="k01__beacon" x="85" y="7" width="10" height="10" fill="var(--color-accent)"/>
+          </g>
+
+          <!-- Left & Right Geometric Ear Wings -->
+          <path class="k01__ear k01__ear--l" d="M46 44 L36 32 L54 34 Z" fill="var(--k01-shell)" stroke="var(--k01-stroke)" stroke-width="2" stroke-linejoin="miter"/>
+          <path class="k01__ear k01__ear--r" d="M134 44 L144 32 L126 34 Z" fill="var(--k01-shell)" stroke="var(--k01-stroke)" stroke-width="2" stroke-linejoin="miter"/>
+
+          <!-- Shoulders / Archive Desk Base -->
+          <path d="M54 124 L60 98 L120 98 L126 124 Z" fill="var(--k01-shell)" stroke="var(--k01-stroke)" stroke-width="2"/>
+          <rect x="74" y="106" width="32" height="4" fill="var(--color-accent)"/>
+          <line x1="66" y1="115" x2="114" y2="115" stroke="var(--color-border-strong)" stroke-width="1.5"/>
+
+          <!-- Head Chassis (Swiss Architectural Block) -->
+          <rect x="44" y="28" width="92" height="68" rx="3" fill="var(--k01-shell)" stroke="var(--k01-stroke)" stroke-width="2"/>
+          <!-- Side bolt marks -->
+          <rect x="38" y="54" width="6" height="16" fill="var(--k01-stroke)"/>
+          <rect x="136" y="54" width="6" height="16" fill="var(--k01-stroke)"/>
+
+          <!-- Visor Screen -->
+          <rect class="k01__visor" x="54" y="39" width="72" height="44" rx="2" fill="var(--k01-visor)" stroke="var(--k01-stroke)" stroke-width="1"/>
+          <!-- Subtle Swiss corner index inside visor -->
+          <rect x="57" y="42" width="4" height="4" fill="var(--color-accent)"/>
+
+          <!-- Eyes Group (moves with mouse) -->
+          <g class="k01__eyes" data-companion-eyes>
+            <!-- Idle / Curious Eyes -->
+            <g class="k01__face k01__face--idle">
+              <rect class="k01__eye" x="68" y="53" width="11" height="14" rx="1" fill="var(--k01-eye)"/>
+              <rect class="k01__eye" x="101" y="53" width="11" height="14" rx="1" fill="var(--k01-eye)"/>
+              <rect class="k01__pupil" x="72" y="57" width="4" height="5" fill="var(--color-accent)"/>
+              <rect class="k01__pupil" x="105" y="57" width="4" height="5" fill="var(--color-accent)"/>
+            </g>
+
+            <!-- Happy Eyes (^ ^) -->
+            <g class="k01__face k01__face--happy">
+              <path d="M66 63 L73.5 54 L81 63" fill="none" stroke="var(--k01-eye)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter"/>
+              <path d="M99 63 L106.5 54 L114 63" fill="none" stroke="var(--k01-eye)" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter"/>
+              <rect x="85" y="69" width="10" height="2.5" fill="var(--color-accent)"/>
+            </g>
+
+            <!-- Night Visor Mode (dark theme) -->
+            <g class="k01__face k01__face--night">
+              <rect x="64" y="57" width="19" height="5" fill="var(--color-accent)"/>
+              <rect x="97" y="57" width="19" height="5" fill="var(--color-accent)"/>
+              <line x1="83" y1="59.5" x2="97" y2="59.5" stroke="var(--k01-eye)" stroke-width="1.5" stroke-dasharray="2 2"/>
+            </g>
+
+            <!-- Alert / Over-poked (> <) -->
+            <g class="k01__face k01__face--alert">
+              <path d="M67 54 L78 60 L67 66" fill="none" stroke="var(--color-accent)" stroke-width="3" stroke-linecap="square"/>
+              <path d="M113 54 L102 60 L113 66" fill="none" stroke="var(--color-accent)" stroke-width="3" stroke-linecap="square"/>
+              <rect x="86" y="69" width="8" height="3" fill="var(--k01-eye)"/>
+            </g>
+          </g>
+
+          <!-- Night Floating Z glyph -->
+          <text class="k01__zzz" x="142" y="28" fill="var(--color-accent)" font-family="var(--font-mono)" font-size="11" font-weight="700">Z</text>
+        </g>
+
+        <!-- Desk baseline inside monitor -->
+        <line x1="12" y1="123" x2="168" y2="123" stroke="var(--color-border-strong)" stroke-width="1"/>
+      </svg>
+    </button>
+
+    <div class="companion__actions t-mono">
+      <button type="button" class="companion__act" data-companion-next>NEXT</button>
+      <button type="button" class="companion__act" data-cmdk-open>CMD</button>
+      <button type="button" class="companion__act" data-companion-top>TOP</button>
+    </div>
+  </div>
+
+  <button
+    type="button"
+    class="companion__dock t-mono"
+    data-companion-dock
+    aria-label="展开档案监视窗"
+    aria-expanded="false"
+  >
+    <span class="companion__led" aria-hidden="true"></span>
+    <span>K-01</span>
+    <span class="companion__dock-sep" aria-hidden="true">/</span>
+    <span class="companion__dock-state">MONITOR</span>
+  </button>
+</aside>

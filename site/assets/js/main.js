@@ -12,6 +12,7 @@ import { initScrollReveal } from './scroll-reveal.js';
 import { initArchifyEmbed } from './archify-embed.js';
 import { initFilters } from './filters.js';
 import { initPageTransition } from './page-transition.js';
+import { initCompanion, notifyCompanionRoute } from './companion.js';
 
 function runSafe(list) {
   list.forEach(function (fn) {
@@ -39,7 +40,8 @@ runSafe([
   initReveal,
   initTheme,
   initCommandPalette,
-  initNav
+  initNav,
+  initCompanion
 ]);
 
 initPageContent();
@@ -49,6 +51,7 @@ try {
     initPageContent();
     try {
       initReveal();
+      notifyCompanionRoute();
     } catch (e) {}
   });
 } catch (e) {}

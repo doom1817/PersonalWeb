@@ -69,6 +69,7 @@
   (resources.Get "css/04-components.css")
   (resources.Get "css/05-pages.css")
   (resources.Get "css/06-interactions.css")
+  (resources.Get "css/07-companion.css")
 }}
 {{ $style := $cssFiles | resources.Concat "css/main.css" | minify | fingerprint }}
 <link rel="stylesheet" href="{{ $style.RelPermalink }}" integrity="{{ $style.Data.Integrity }}">
